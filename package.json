@@ -110,7 +110,7 @@
     "version": "pnpm run build-storybook && pnpm run chromatic",
     "verify:package-surface": "node ./scripts/verify-package-surface.mjs"
   },
-  "version": "0.1.4",
+  "version": "0.2.0",
   "publishConfig": {
     "access": "public"
   },
