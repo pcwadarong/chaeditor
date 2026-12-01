@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Fixed
 
 - Packaging hardening so the package installs cleanly for consumers and keeps
@@ -45,4 +47,5 @@ Releases `0.1.0` through `0.1.4` predate this changelog. See the
 [commit history](https://github.com/pcwadarong/chaeditor/commits/main) for
 their details.
 
-[Unreleased]: https://github.com/pcwadarong/chaeditor/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/pcwadarong/chaeditor/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/pcwadarong/chaeditor/compare/v0.1.4...v0.2.0
