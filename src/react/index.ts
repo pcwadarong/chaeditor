@@ -53,4 +53,8 @@ export {
 } from '@/shared/ui/primitive-registry/markdown-primitive-registry';
 export type { MarkdownEditorHostAdapters } from '@/widgets/editor';
 export { MarkdownEditor } from '@/widgets/editor';
-export type { MarkdownEditorProps } from '@/widgets/editor/ui/markdown-editor';
+export type {
+  MarkdownEditorLayout,
+  MarkdownEditorProps,
+  MarkdownEditorViewMode,
+} from '@/widgets/editor/ui/markdown-editor';

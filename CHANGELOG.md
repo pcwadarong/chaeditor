@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `MarkdownEditor` accepts `layout`, `viewMode`, `editorHeader`, and `textareaRef`
+  so a host can build a full-page writing screen. Defaults keep the existing
+  card layout with both panes.
 - CI now runs lint, typecheck, format check, and a Storybook build in addition
   to tests and the package build.
 - Community health files: bug report issue template, issue template config,

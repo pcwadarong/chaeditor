@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useCallback, useLayoutEffect, useRef } from 'react';
 import { cva, cx } from 'styled-system/css';
 
+import { attachRef } from '@/shared/lib/react/attach-ref';
 import type { TextareaProps } from '@/shared/ui/primitive-registry/markdown-primitive-props';
 import { disabledFieldStyles, focusVisibleRingStyles } from '@/shared/ui/styles/primitive-theme';
 
@@ -29,18 +30,18 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       resizeTextarea(innerRef.current);
     }, [autoResize, props.value]);
 
-    const handleRef = (node: HTMLTextAreaElement | null) => {
-      innerRef.current = node;
+    const handleRef = useCallback(
+      (node: HTMLTextAreaElement | null) => {
+        innerRef.current = node;
+        const detachRef = attachRef(ref, node);
 
-      if (!ref) return;
-
-      if (typeof ref === 'function') {
-        ref(node);
-        return;
-      }
-
-      ref.current = node;
-    };
+        return () => {
+          innerRef.current = null;
+          detachRef();
+        };
+      },
+      [ref],
+    );
 
     const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
       if (autoResize) {

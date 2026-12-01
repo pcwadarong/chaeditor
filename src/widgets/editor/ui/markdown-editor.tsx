@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { MarkdownHooks } from 'react-markdown';
 import { cx } from 'styled-system/css';
 
@@ -22,6 +22,7 @@ import { getMarkdownOptions } from '@/shared/lib/markdown/markdown-config';
 import { markdownBodyClass } from '@/shared/lib/markdown/markdown-styles.panda';
 import { renderRichMarkdown } from '@/shared/lib/markdown/rich-markdown';
 import type { PartialRichMarkdownRendererRegistry } from '@/shared/lib/markdown/rich-markdown-renderers';
+import { attachRef } from '@/shared/lib/react/attach-ref';
 import { EditIcon, EyeIcon } from '@/shared/ui/icons/app-icons';
 import type { MarkdownPrimitiveRegistry } from '@/shared/ui/primitive-registry/markdown-primitive-contract';
 import {
@@ -29,30 +30,56 @@ import {
   useMarkdownPrimitives,
 } from '@/shared/ui/primitive-registry/markdown-primitive-registry';
 import {
-  bodyClass,
-  editorPaneClass,
-  editorTextareaClass,
+  bodyRecipe,
+  editorHeaderClass,
+  editorPaneRecipe,
+  editorTextareaRecipe,
   emptyPreviewClass,
   mobilePaneTabListClass,
   mobilePaneTabRecipe,
-  previewPaneClass,
-  rootClass,
+  previewPaneRecipe,
+  rootRecipe,
   tabIconClass,
-  toolbarWrapClass,
+  toolbarWrapRecipe,
 } from '@/widgets/editor/ui/markdown-editor.panda';
+
+/**
+ * Which panes the editor shows.
+ *
+ * - `split`: write and preview panes side by side. Narrow viewports fall back to the built-in tabs.
+ * - `edit`: write pane only. The preview is not rendered.
+ * - `preview`: preview pane only. The toolbar is hidden because it has nothing to act on.
+ */
+export type MarkdownEditorViewMode = 'edit' | 'preview' | 'split';
+
+/**
+ * How the editor occupies its container.
+ *
+ * - `card`: bordered panes with their own resizable height.
+ * - `fill`: borderless panes that take the full height of the container, for full-page writing.
+ */
+export type MarkdownEditorLayout = 'card' | 'fill';
 
 type MarkdownEditorProps = {
   adapters?: MarkdownEditorHostAdapters;
   className?: string;
   contentType: EditorContentType;
+  /** Optional host content above the textarea, such as title and description fields. */
+  editorHeader?: React.ReactNode;
+  /** Defaults to `card`. `fill` needs a container with a definite height. */
+  layout?: MarkdownEditorLayout;
   locale?: string;
   onChange: (value: string) => void;
   placeholder?: string;
   previewEmptyText?: string;
   primitiveRegistry?: MarkdownPrimitiveRegistry;
   renderers?: PartialRichMarkdownRendererRegistry;
+  /** Optional ref to the main textarea, for host focus or scroll restoration. */
+  textareaRef?: React.Ref<HTMLTextAreaElement>;
   uiRegistry?: MarkdownToolbarUiRegistry;
   value: string;
+  /** Defaults to `split`. The host owns this value and renders its own switcher. */
+  viewMode?: MarkdownEditorViewMode;
 };
 
 type MobilePane = 'edit' | 'preview';
@@ -69,18 +96,24 @@ const MarkdownEditorBody = ({
   adapters,
   className,
   contentType,
+  editorHeader,
+  layout = 'card',
   locale,
   onChange,
   placeholder = 'Write markdown content',
   previewEmptyText = 'Nothing to preview yet.',
   renderers,
+  textareaRef: hostTextareaRef,
   uiRegistry,
   value,
+  viewMode = 'split',
 }: MarkdownEditorBodyProps) => {
   const { Textarea } = useMarkdownPrimitives();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [mobilePane, setMobilePane] = useState<MobilePane>('edit');
   const isMobileLayout = useMobileEditorLayout();
+  const usesMobileTabs = isMobileLayout && viewMode === 'split';
+  const visiblePane = usesMobileTabs ? mobilePane : viewMode;
   const deferredValue = React.useDeferredValue(value);
   const markdownOptions = useMemo(
     () =>
@@ -89,6 +122,22 @@ const MarkdownEditorBody = ({
         items: collectMarkdownImages(deferredValue),
       }),
     [adapters, deferredValue],
+  );
+
+  /**
+   * Keeps the internal toolbar ref and the host ref on the same textarea.
+   */
+  const handleTextareaRef = useCallback(
+    (node: HTMLTextAreaElement | null) => {
+      textareaRef.current = node;
+      const detachHostRef = attachRef(hostTextareaRef, node);
+
+      return () => {
+        textareaRef.current = null;
+        detachHostRef();
+      };
+    },
+    [hostTextareaRef],
   );
 
   /**
@@ -147,7 +196,7 @@ const MarkdownEditorBody = ({
   };
 
   const previewNode =
-    deferredValue.trim().length > 0 ? (
+    viewMode === 'edit' ? null : deferredValue.trim().length > 0 ? (
       <div className={markdownBodyClass}>
         {renderRichMarkdown({
           adapters,
@@ -165,8 +214,17 @@ const MarkdownEditorBody = ({
     );
 
   const editorNode = (
-    <section className={cx(rootClass, className)} data-slot="root">
-      <div className={toolbarWrapClass} data-slot="toolbar-wrap">
+    <section
+      className={cx(rootRecipe({ layout }), className)}
+      data-layout={layout}
+      data-slot="root"
+      data-view-mode={viewMode}
+    >
+      <div
+        className={toolbarWrapRecipe({ layout })}
+        data-slot="toolbar-wrap"
+        hidden={viewMode === 'preview'}
+      >
         <MarkdownToolbar
           adapters={adapters}
           contentType={contentType}
@@ -176,7 +234,7 @@ const MarkdownEditorBody = ({
         />
       </div>
 
-      {isMobileLayout ? (
+      {usesMobileTabs ? (
         <div aria-label="Editor panel selection" className={mobilePaneTabListClass} role="tablist">
           <button
             aria-controls="markdown-editor-pane-edit"
@@ -207,23 +265,28 @@ const MarkdownEditorBody = ({
         </div>
       ) : null}
 
-      <div className={bodyClass} data-slot="body">
+      <div className={bodyRecipe({ layout, split: viewMode === 'split' })} data-slot="body">
         <section
           aria-label="Editor input"
-          className={editorPaneClass}
+          className={editorPaneRecipe({ layout, solo: viewMode === 'edit' })}
           data-slot="editor-pane"
-          hidden={isMobileLayout && mobilePane !== 'edit'}
-          id={isMobileLayout ? 'markdown-editor-pane-edit' : undefined}
+          hidden={visiblePane === 'preview'}
+          id={usesMobileTabs ? 'markdown-editor-pane-edit' : undefined}
         >
+          {editorHeader ? (
+            <div className={editorHeaderClass} data-slot="editor-header">
+              {editorHeader}
+            </div>
+          ) : null}
           <Textarea
             aria-label="Markdown editor input"
             autoResize={false}
-            className={editorTextareaClass}
+            className={editorTextareaRecipe({ layout })}
             onChange={event => onChange(event.target.value)}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
             placeholder={placeholder}
-            ref={textareaRef}
+            ref={handleTextareaRef}
             rows={18}
             value={value}
           />
@@ -231,10 +294,10 @@ const MarkdownEditorBody = ({
 
         <section
           aria-label="Markdown preview"
-          className={previewPaneClass}
+          className={previewPaneRecipe({ layout, solo: viewMode === 'preview' })}
           data-slot="preview-pane"
-          hidden={isMobileLayout && mobilePane !== 'preview'}
-          id={isMobileLayout ? 'markdown-editor-pane-preview' : undefined}
+          hidden={visiblePane === 'edit'}
+          id={usesMobileTabs ? 'markdown-editor-pane-preview' : undefined}
           lang={locale}
         >
           {previewNode}
