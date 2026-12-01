@@ -245,6 +245,34 @@ const Example = () => (
 
 Primitive shell 교체 전체 예시는 [기본 UI 컴포넌트 교체하기](https://github.com/pcwadarong/chaeditor/wiki/기본-UI-컴포넌트-교체하기)에 따로 정리했습니다.
 
+## 화면 전체를 쓰는 에디터
+
+글쓰기 전용 페이지라면 `layout="fill"`로 부모의 높이를 모두 쓰고, `viewMode`로 보여줄 칸을 고릅니다.
+
+```tsx
+const [viewMode, setViewMode] = useState<MarkdownEditorViewMode>('split');
+
+<main style={{ height: '100dvh' }}>
+  <MarkdownEditor
+    contentType="article"
+    editorHeader={<input aria-label="Title" />}
+    layout="fill"
+    onChange={setValue}
+    value={value}
+    viewMode={viewMode}
+  />
+</main>;
+```
+
+| Prop           | 값                         | 기본값  | 하는 일                                                                            |
+| -------------- | -------------------------- | ------- | ---------------------------------------------------------------------------------- |
+| `layout`       | `card`, `fill`             | `card`  | `fill`은 테두리 없이 부모 높이를 채웁니다. **부모에 정해진 높이가 있어야 합니다.** |
+| `viewMode`     | `split`, `edit`, `preview` | `split` | 보여줄 칸을 정합니다. 전환 버튼은 host가 그립니다.                                 |
+| `editorHeader` | `ReactNode`                | 없음    | 본문 입력칸 위에 제목 같은 host 입력을 둡니다.                                     |
+| `textareaRef`  | `Ref<HTMLTextAreaElement>` | 없음    | 초점이나 스크롤 위치를 host가 다룰 때 씁니다.                                      |
+
+`split`은 좁은 화면에서 내장 탭으로 바뀝니다. `edit`와 `preview`는 내장 탭 없이 고른 칸만 보여줍니다.
+
 ## 로컬 개발
 
 ```bash

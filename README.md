@@ -251,6 +251,34 @@ const Example = () => (
 
 The full primitive replacement walkthrough lives in [Replacing default UI primitives](https://github.com/pcwadarong/chaeditor/wiki/기본-UI-컴포넌트-교체하기).
 
+## Full-page writing
+
+For a dedicated writing page, use `layout="fill"` to take the full height of the container and `viewMode` to choose the visible panes.
+
+```tsx
+const [viewMode, setViewMode] = useState<MarkdownEditorViewMode>('split');
+
+<main style={{ height: '100dvh' }}>
+  <MarkdownEditor
+    contentType="article"
+    editorHeader={<input aria-label="Title" />}
+    layout="fill"
+    onChange={setValue}
+    value={value}
+    viewMode={viewMode}
+  />
+</main>;
+```
+
+| Prop           | Values                     | Default | What it does                                                                                        |
+| -------------- | -------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
+| `layout`       | `card`, `fill`             | `card`  | `fill` removes the pane borders and fills the container. **The container needs a definite height.** |
+| `viewMode`     | `split`, `edit`, `preview` | `split` | Selects the visible panes. The host renders the switcher.                                           |
+| `editorHeader` | `ReactNode`                | none    | Places host fields, such as a title, above the textarea.                                            |
+| `textareaRef`  | `Ref<HTMLTextAreaElement>` | none    | Lets the host manage focus or scroll position.                                                      |
+
+`split` becomes the built-in tabs on narrow viewports. `edit` and `preview` show only the chosen pane, without the tabs.
+
 ## Local Development
 
 ```bash
