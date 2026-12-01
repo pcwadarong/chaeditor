@@ -245,4 +245,98 @@ describe('MarkdownEditor', () => {
       'custom-textarea',
     );
   });
+
+  it('Under the edit view mode, MarkdownEditor must show only the write pane and skip rendering the preview', () => {
+    installMatchMediaMock(false);
+
+    const { container } = render(
+      <MarkdownEditor contentType="article" onChange={() => {}} value="# Title" viewMode="edit" />,
+    );
+
+    expect(screen.getByRole('textbox', { name: 'Markdown editor input' })).toBeVisible();
+    expect(screen.getByRole('toolbar')).toBeVisible();
+    expect(container.querySelector('[data-slot="preview-pane"]')).not.toBeVisible();
+    expect(container.querySelector('[data-slot="preview-pane"]')).toBeEmptyDOMElement();
+  });
+
+  it('Under the preview view mode, MarkdownEditor must hide the write pane and the toolbar', async () => {
+    installMatchMediaMock(false);
+
+    render(
+      <MarkdownEditor
+        contentType="article"
+        onChange={() => {}}
+        value="# Title"
+        viewMode="preview"
+      />,
+    );
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Title' })).toBeVisible();
+    expect(screen.queryByRole('textbox', { name: 'Markdown editor input' })).toBeNull();
+    expect(screen.queryByRole('toolbar')).toBeNull();
+  });
+
+  it('Under a mobile viewport with a host-selected pane, MarkdownEditor must follow the host and omit its own tabs', () => {
+    installMatchMediaMock(true);
+
+    render(<MarkdownEditor contentType="article" onChange={() => {}} value="" viewMode="edit" />);
+
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Markdown editor input' })).toBeVisible();
+  });
+
+  it('Under a view mode change, MarkdownEditor must keep the same textarea so the caret and undo history survive', () => {
+    installMatchMediaMock(false);
+    const props = { contentType: 'article', onChange: () => {}, value: 'draft' } as const;
+    const { container, rerender } = render(<MarkdownEditor {...props} viewMode="split" />);
+    const textarea = container.querySelector('textarea');
+
+    rerender(<MarkdownEditor {...props} viewMode="preview" />);
+    rerender(<MarkdownEditor {...props} viewMode="edit" />);
+
+    expect(container.querySelector('textarea')).toBe(textarea);
+  });
+
+  it('Under an editor header, MarkdownEditor must place it inside the write pane before the textarea', () => {
+    installMatchMediaMock(false);
+
+    render(
+      <MarkdownEditor
+        contentType="article"
+        editorHeader={<input aria-label="Title" />}
+        layout="fill"
+        onChange={() => {}}
+        value=""
+      />,
+    );
+
+    const title = screen.getByRole('textbox', { name: 'Title' });
+    const input = screen.getByRole('textbox', { name: 'Markdown editor input' });
+
+    expect(screen.getByRole('region', { name: 'Editor input' })).toContainElement(title);
+    expect(title.compareDocumentPosition(input)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it.each([
+    ['object', () => React.createRef<HTMLTextAreaElement>()],
+    ['callback', () => vi.fn()],
+  ])(
+    'Under a host %s textarea ref, MarkdownEditor must expose the textarea while the toolbar keeps working',
+    (_kind, createRef) => {
+      installMatchMediaMock(false);
+      const hostRef = createRef();
+      const onChange = vi.fn();
+
+      render(
+        <MarkdownEditor contentType="article" onChange={onChange} textareaRef={hostRef} value="" />,
+      );
+      const textarea = screen.getByRole('textbox', { name: 'Markdown editor input' });
+
+      if (typeof hostRef === 'function') expect(hostRef).toHaveBeenCalledWith(textarea);
+      else expect(hostRef.current).toBe(textarea);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Bold' }));
+      expect(onChange).toHaveBeenCalledWith('**Bold**');
+    },
+  );
 });

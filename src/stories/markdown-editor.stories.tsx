@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import React from 'react';
 
 import type { EditorContentType } from '@/entities/editor-core/model/content-types';
-import { MarkdownEditor } from '@/react';
+import { MarkdownEditor, type MarkdownEditorViewMode } from '@/react';
 import { createStorybookAdapterSet } from '@/stories/support/storybook-adapters';
 import { editorPackageUsageSnippet } from '@/stories/support/storybook-code-snippets';
 import { StorybookGuideList, StorybookPageHeader } from '@/stories/support/storybook-docs';
@@ -131,3 +131,43 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/**
+ * Full-page writing surface with a host-owned pane switcher.
+ */
+const FullPageEditor = ({ contentType, initialValue }: MarkdownEditorReferenceProps) => {
+  const [value, setValue] = React.useState(initialValue);
+  const [viewMode, setViewMode] = React.useState<MarkdownEditorViewMode>('split');
+  const adapters = React.useMemo(() => createStorybookAdapterSet('full'), []);
+
+  return (
+    <main style={{ display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', height: '100dvh' }}>
+      <div aria-label="View mode" role="group" style={{ display: 'flex', gap: 16, padding: 12 }}>
+        {(['edit', 'split', 'preview'] as const).map(mode => (
+          <button
+            aria-pressed={viewMode === mode}
+            key={mode}
+            onClick={() => setViewMode(mode)}
+            style={{ fontWeight: viewMode === mode ? 700 : 400 }}
+            type="button"
+          >
+            {mode}
+          </button>
+        ))}
+      </div>
+      <MarkdownEditor
+        adapters={adapters}
+        contentType={contentType}
+        editorHeader={<input aria-label="Title" placeholder="Title" style={{ paddingTop: 16 }} />}
+        layout="fill"
+        onChange={setValue}
+        value={value}
+        viewMode={viewMode}
+      />
+    </main>
+  );
+};
+
+export const FullPage: Story = {
+  render: args => <FullPageEditor {...args} />,
+};
