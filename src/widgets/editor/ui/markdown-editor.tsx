@@ -22,6 +22,7 @@ import { getMarkdownOptions } from '@/shared/lib/markdown/markdown-config';
 import { markdownBodyClass } from '@/shared/lib/markdown/markdown-styles.panda';
 import { renderRichMarkdown } from '@/shared/lib/markdown/rich-markdown';
 import type { PartialRichMarkdownRendererRegistry } from '@/shared/lib/markdown/rich-markdown-renderers';
+import { attachRef } from '@/shared/lib/react/attach-ref';
 import { EditIcon, EyeIcon } from '@/shared/ui/icons/app-icons';
 import type { MarkdownPrimitiveRegistry } from '@/shared/ui/primitive-registry/markdown-primitive-contract';
 import {
@@ -129,9 +130,12 @@ const MarkdownEditorBody = ({
   const handleTextareaRef = useCallback(
     (node: HTMLTextAreaElement | null) => {
       textareaRef.current = node;
+      const detachHostRef = attachRef(hostTextareaRef, node);
 
-      if (typeof hostTextareaRef === 'function') return hostTextareaRef(node);
-      if (hostTextareaRef) hostTextareaRef.current = node;
+      return () => {
+        textareaRef.current = null;
+        detachHostRef();
+      };
     },
     [hostTextareaRef],
   );

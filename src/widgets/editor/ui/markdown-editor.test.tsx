@@ -339,4 +339,47 @@ describe('MarkdownEditor', () => {
       expect(onChange).toHaveBeenCalledWith('**Bold**');
     },
   );
+
+  it('Under a host textarea ref that returns a cleanup, MarkdownEditor must run it on unmount and never pass null', () => {
+    installMatchMediaMock(false);
+    const cleanup = vi.fn();
+    const hostRef = vi.fn((_node: HTMLTextAreaElement | null) => cleanup);
+    const props = { contentType: 'article', onChange: () => {}, textareaRef: hostRef } as const;
+    const { unmount } = render(<MarkdownEditor {...props} value="" />);
+    const textarea = screen.getByRole('textbox', { name: 'Markdown editor input' });
+
+    unmount();
+
+    expect(hostRef.mock.calls).toEqual([[textarea]]);
+    expect(cleanup).toHaveBeenCalledTimes(1);
+  });
+
+  it('Under a value change, MarkdownEditor must keep a stable host textarea ref attached', () => {
+    installMatchMediaMock(false);
+    const hostRef = vi.fn();
+    const props = { contentType: 'article', onChange: () => {}, textareaRef: hostRef } as const;
+    const { rerender } = render(<MarkdownEditor {...props} value="" />);
+
+    rerender(<MarkdownEditor {...props} value="next" />);
+
+    expect(hostRef).toHaveBeenCalledTimes(1);
+  });
+
+  it('Under unmount, MarkdownEditor must reset an object or plain callback host textarea ref to null', () => {
+    installMatchMediaMock(false);
+    const objectRef = React.createRef<HTMLTextAreaElement>();
+    const callbackRef = vi.fn();
+    const props = { contentType: 'article', onChange: () => {}, value: '' } as const;
+    const { unmount } = render(
+      <>
+        <MarkdownEditor {...props} textareaRef={objectRef} />
+        <MarkdownEditor {...props} textareaRef={callbackRef} />
+      </>,
+    );
+
+    unmount();
+
+    expect(objectRef.current).toBeNull();
+    expect(callbackRef).toHaveBeenLastCalledWith(null);
+  });
 });
