@@ -57,6 +57,8 @@ export const useMarkdownToolbar = ({
     [uiRegistry],
   );
   const {
+    applyBlockTemplate,
+    applyBlockWrap,
     applyHeading,
     applyPrefix,
     applyTemplate,
@@ -68,8 +70,8 @@ export const useMarkdownToolbar = ({
     textareaRef,
   });
   const handleAlignApply = useAlignHandler({
-    applyTemplate,
-    applyWrap,
+    applyBlockTemplate,
+    applyBlockWrap,
     getSelectedText,
   });
   const handleLinkApply = useLinkHandler({
@@ -80,9 +82,10 @@ export const useMarkdownToolbar = ({
     applyTextTransform,
   });
   const handleAttachmentApply = useAttachmentHandler({
-    applyTemplate,
+    applyBlockTemplate,
   });
   const handleMathApply = useMathHandler({
+    applyBlockTemplate,
     applyTemplate,
   });
   const handleTextColorApply = useTextColorHandler({
@@ -92,13 +95,13 @@ export const useMarkdownToolbar = ({
     applyWrap,
   });
   const handleVideoApply = useVideoHandler({
-    applyTemplate,
+    applyBlockTemplate,
   });
   const handleSiteEmbedApply = useSiteEmbedHandler({
-    applyTemplate,
+    applyBlockTemplate,
   });
   const handleToggleApply = useToggleHandler({
-    applyTemplate,
+    applyBlockTemplate,
     getSelectedText,
     textareaRef,
   });
@@ -126,11 +129,13 @@ export const useMarkdownToolbar = ({
   const blockSyntaxActions = React.useMemo<ToolbarActionItem[]>(
     () =>
       createBlockSyntaxActions({
+        applyBlockTemplate,
+        applyBlockWrap,
         applyPrefix,
         applyTemplate,
         applyWrap,
       }),
-    [applyPrefix, applyTemplate, applyWrap],
+    [applyBlockTemplate, applyBlockWrap, applyPrefix, applyTemplate, applyWrap],
   );
 
   const toggleActions = React.useMemo<ToolbarActionItem[]>(

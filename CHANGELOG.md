@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `figmaEmbedHost` renderer adapter for Figma's required `embed-host`
   parameter (default `chaeditor`).
 
+### Fixed
+
+- Toolbar inserts of block syntax (Video, Embed, Attachment, block Math,
+  gallery, align, toggle, table, code block) now go on their own lines.
+  Inserted in the middle of a line, the syntax used to join the surrounding
+  text and render as plain text.
+
 ## [0.2.0] - 2026-12-01
 
 ### Fixed

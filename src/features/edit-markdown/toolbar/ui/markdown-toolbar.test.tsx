@@ -268,6 +268,24 @@ describe('MarkdownToolbar', () => {
     });
   });
 
+  it('Under a cursor in the middle of a line, MarkdownToolbar must insert Embed syntax on its own line', async () => {
+    render(<ToolbarHarness />);
+
+    const textarea = screen.getByRole('textbox', { name: 'Content input' }) as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: '# Title' } });
+    textarea.setSelectionRange(0, 0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Embed' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Embed URL' }), {
+      target: { value: 'https://www.behance.net/gallery/259341963/Sample' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+
+    await waitFor(() => {
+      expect(textarea.value).toBe('<Embed provider="behance" id="259341963" />\n# Title');
+    });
+  });
+
   it('Under a YouTube URL in the embed modal, MarkdownToolbar must insert Video syntax', async () => {
     render(<ToolbarHarness />);
 
