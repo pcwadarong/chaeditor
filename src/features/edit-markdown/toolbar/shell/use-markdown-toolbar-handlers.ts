@@ -20,10 +20,12 @@ import {
   toggleHeadingLine,
   wrapSelection,
 } from '@/entities/editor-core/model/selection-utils';
+import { createSiteEmbedMarkdown } from '@/entities/editor-core/model/site-embed';
 import type { FileEmbedApplyPayload } from '@/features/edit-markdown/file';
 import type { ImageEmbedApplyPayload } from '@/features/edit-markdown/image';
 import type { LinkEmbedMode } from '@/features/edit-markdown/link';
 import type { MathEmbedApplyPayload } from '@/features/edit-markdown/math';
+import type { SiteEmbedApplyPayload } from '@/features/edit-markdown/site-embed';
 import type { VideoEmbedApplyPayload } from '@/features/edit-markdown/video';
 import type { ClosePopover } from '@/shared/ui/popover/popover';
 
@@ -243,6 +245,25 @@ export const useBackgroundColorHandler = ({
       closePopover?.({ restoreFocus: false });
     },
     [applyWrap],
+  );
+
+/**
+ * Applies embed markdown from the toolbar. YouTube URLs pasted into the embed modal
+ * keep the `<Video>` syntax so every YouTube post uses one form.
+ */
+export const useSiteEmbedHandler = ({
+  applyTemplate,
+}: Pick<ToolbarEditingHelpers, 'applyTemplate'>) =>
+  React.useCallback(
+    ({ reference }: SiteEmbedApplyPayload, closePopover?: ClosePopover) => {
+      applyTemplate(
+        reference.provider === 'youtube'
+          ? createYoutubeEmbedMarkdown(reference.videoId)
+          : createSiteEmbedMarkdown(reference),
+      );
+      closePopover?.({ restoreFocus: false });
+    },
+    [applyTemplate],
   );
 
 /**

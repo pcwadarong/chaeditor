@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `<Embed>` syntax for CodePen, Figma, and Behance. Only ids are stored; the
+  renderer builds the iframe URL on each provider's fixed domain and adds a
+  link to the original page under the frame.
+- Toolbar **Embed** modal (`site-embed` preset key) that turns a pasted
+  CodePen, Figma, Behance, or YouTube URL into embed markdown. YouTube URLs are
+  saved as `<Video provider="youtube">`.
+- `figmaEmbedHost` renderer adapter for Figma's required `embed-host`
+  parameter (default `chaeditor`).
+
 ## [0.2.0] - 2026-12-01
 
 ### Fixed

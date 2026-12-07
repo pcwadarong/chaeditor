@@ -145,6 +145,23 @@ describe('rich-markdown segment parser', () => {
     ]);
   });
 
+  it('Under a valid Embed tag, parseRichMarkdownSegments must return an embed segment', () => {
+    expect(
+      parseRichMarkdownSegments('<Embed provider="codepen" user="chaen-dev" id="gOdEZqB" />'),
+    ).toEqual([
+      {
+        reference: { id: 'gOdEZqB', provider: 'codepen', user: 'chaen-dev' },
+        type: 'embed',
+      },
+    ]);
+  });
+
+  it('Under an Embed tag that fails validation, parseRichMarkdownSegments must keep the line as plain markdown', () => {
+    const line = '<Embed provider="codepen" user="x" id="a/../b" />';
+
+    expect(parseRichMarkdownSegments(line)).toEqual([{ markdown: line, type: 'markdown' }]);
+  });
+
   it('Under an uploaded video src with an unsafe scheme, parseRichMarkdownSegments must strip the src', () => {
     expect(
       parseRichMarkdownSegments('<Video provider="upload" src="javascript:alert(1)" />'),

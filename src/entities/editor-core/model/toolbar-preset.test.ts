@@ -63,7 +63,14 @@ describe('markdown toolbar preset', () => {
         key: 'block-syntax',
       },
       {
-        itemKeys: ['math-embed', 'file-embed', 'image-embed', 'link-embed', 'video-embed'],
+        itemKeys: [
+          'math-embed',
+          'file-embed',
+          'image-embed',
+          'link-embed',
+          'video-embed',
+          'site-embed',
+        ],
         key: 'embed-and-media',
       },
     ]);

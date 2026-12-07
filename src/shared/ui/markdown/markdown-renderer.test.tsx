@@ -289,6 +289,17 @@ describe('MarkdownRenderer', () => {
     expect(document.querySelector('iframe')).toBeNull();
   });
 
+  it('Under Embed syntax, MarkdownRenderer must render the provider iframe with an original page link', async () => {
+    const document = await renderServerDocument('<Embed provider="behance" id="123456789" />');
+
+    expect(document.querySelector('iframe')?.getAttribute('src')).toBe(
+      'https://www.behance.net/embed/project/123456789?ilo0=1',
+    );
+    expect(
+      document.querySelector('a[href="https://www.behance.net/gallery/123456789"]'),
+    ).toBeTruthy();
+  });
+
   it('Under upload video syntax, MarkdownRenderer must render an HTML video element', async () => {
     const document = await renderServerDocument(
       '<Video provider="upload" src="https://example.com/videos/demo.mp4" />',

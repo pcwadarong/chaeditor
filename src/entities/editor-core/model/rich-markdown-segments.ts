@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react';
 
 import { collectMarkdownImages } from '@/entities/editor-core/model/collect-markdown-images';
+import {
+  normalizeSiteEmbedReference,
+  type SiteEmbedReference,
+} from '@/entities/editor-core/model/site-embed';
 import { sanitizeEmbedResourceUrl } from '@/shared/lib/url/sanitize-embed-url';
 
 type MarkdownFragmentRenderer = (markdown: string, key: string) => ReactNode;
@@ -48,6 +52,10 @@ export type MarkdownSegment =
       src?: string;
       type: 'video';
       videoId?: string;
+    }
+  | {
+      reference: SiteEmbedReference;
+      type: 'embed';
     };
 
 export type RichMarkdownRenderArgs = {
@@ -65,6 +73,8 @@ const galleryStartPattern = /^:::gallery\s*$/;
 const alignStartPattern = /^:::align (left|center|right)\s*$/;
 const legacyYoutubePattern = /^<YouTube id="([^"]+)" \/>$/;
 const videoPattern = /^<Video provider="([^"]+)"(?: id="([^"]+)")?(?: src="([^"]+)")? \/>$/;
+const embedPattern = /^<Embed((?: [a-z]+="[^"]*")+) \/>$/;
+const embedAttributePattern = / ([a-z]+)="([^"]*)"/g;
 const attachmentPattern =
   /^<Attachment href="([^"]+)" name="([^"]+)"(?: size="(\d+)")?(?: type="([^"]+)")? \/>$/;
 const mathPattern = /^<Math(?: block="(true)")?>([\s\S]+?)<\/Math>$/;
@@ -316,6 +326,26 @@ export const parseRichMarkdownSegments = (markdown: string): MarkdownSegment[] =
         videoId: decodeHtmlAttributeEntities(legacyYoutubeMatch[1]),
       });
       continue;
+    }
+
+    const embedMatch = line.match(embedPattern);
+
+    if (embedMatch) {
+      const attributes = Object.fromEntries(
+        Array.from(embedMatch[1].matchAll(embedAttributePattern), ([, name, value]) => [
+          name,
+          decodeHtmlAttributeEntities(value),
+        ]),
+      );
+      const reference = normalizeSiteEmbedReference(attributes);
+
+      // An Embed line that fails validation stays as plain text, so the writer can
+      // see that it did not render instead of getting an empty frame.
+      if (reference) {
+        flushMarkdown();
+        segments.push({ reference, type: 'embed' });
+        continue;
+      }
     }
 
     const attachmentMatch = line.match(attachmentPattern);

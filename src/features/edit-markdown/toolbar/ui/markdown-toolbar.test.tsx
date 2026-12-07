@@ -252,6 +252,38 @@ describe('MarkdownToolbar', () => {
     });
   });
 
+  it('Under a CodePen URL in the embed modal, MarkdownToolbar must insert Embed syntax', async () => {
+    render(<ToolbarHarness />);
+
+    const textarea = screen.getByRole('textbox', { name: 'Content input' }) as HTMLTextAreaElement;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Embed' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Embed URL' }), {
+      target: { value: 'https://codepen.io/chaen-dev/pen/gOdEZqB' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+
+    await waitFor(() => {
+      expect(textarea.value).toBe('<Embed provider="codepen" user="chaen-dev" id="gOdEZqB" />');
+    });
+  });
+
+  it('Under a YouTube URL in the embed modal, MarkdownToolbar must insert Video syntax', async () => {
+    render(<ToolbarHarness />);
+
+    const textarea = screen.getByRole('textbox', { name: 'Content input' }) as HTMLTextAreaElement;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Embed' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Embed URL' }), {
+      target: { value: 'https://youtu.be/dQw4w9WgXcQ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+
+    await waitFor(() => {
+      expect(textarea.value).toBe('<Video provider="youtube" id="dQw4w9WgXcQ" />');
+    });
+  });
+
   it('Under the default compact toolbar, MarkdownToolbar must hide compacted buttons and show only the Title and Toggle triggers', () => {
     render(<ToolbarHarness />);
 

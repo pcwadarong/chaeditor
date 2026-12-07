@@ -32,6 +32,7 @@ import {
   useLinkHandler,
   useMarkdownToolbarEditingHelpers,
   useMathHandler,
+  useSiteEmbedHandler,
   useTextColorHandler,
   useToggleHandler,
   useVideoHandler,
@@ -91,6 +92,9 @@ export const useMarkdownToolbar = ({
     applyWrap,
   });
   const handleVideoApply = useVideoHandler({
+    applyTemplate,
+  });
+  const handleSiteEmbedApply = useSiteEmbedHandler({
     applyTemplate,
   });
   const handleToggleApply = useToggleHandler({
@@ -171,6 +175,7 @@ export const useMarkdownToolbar = ({
         handleImageApply,
         handleLinkApply,
         handleMathApply,
+        handleSiteEmbedApply,
         handleVideoApply,
         labels: toolbarLabels,
         popoverTriggerClassName,
@@ -183,6 +188,7 @@ export const useMarkdownToolbar = ({
       handleImageApply,
       handleLinkApply,
       handleMathApply,
+      handleSiteEmbedApply,
       handleVideoApply,
       popoverTriggerClassName,
       toolbarLabels,

@@ -4,6 +4,8 @@ export { TextBackgroundColorPopover, TextColorPopover } from '@/features/edit-ma
 export { ImageEmbedModal } from '@/features/edit-markdown/image';
 export { LinkEmbedPopover } from '@/features/edit-markdown/link';
 export { MathEmbedPopover } from '@/features/edit-markdown/math';
+export type { SiteEmbedApplyPayload } from '@/features/edit-markdown/site-embed';
+export { SiteEmbedModal } from '@/features/edit-markdown/site-embed';
 export type {
   AlignPopoverRenderProps,
   FileEmbedPopoverRenderProps,
@@ -13,6 +15,7 @@ export type {
   MarkdownToolbarProps,
   MarkdownToolbarUiLabels,
   MarkdownToolbarUiRegistry,
+  SiteEmbedModalRenderProps,
   TextColorPopoverRenderProps,
   ToolbarActionItem,
   ToolbarSection,
@@ -36,6 +39,7 @@ export {
   createRichMarkdownRendererRegistry,
 } from '@/shared/lib/markdown/rich-markdown-renderers';
 export { MarkdownRenderer } from '@/shared/ui/markdown/markdown-renderer';
+export { MarkdownSiteEmbed } from '@/shared/ui/markdown/markdown-site-embed';
 export type {
   MarkdownButtonPrimitive,
   MarkdownInputPrimitive,
