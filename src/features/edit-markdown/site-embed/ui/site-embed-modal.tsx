@@ -58,8 +58,18 @@ export const SiteEmbedModal = ({
     setIsOpen(true);
   };
 
+  /**
+   * Returns focus to the trigger after Escape, Cancel, or a backdrop click. The trigger
+   * is blurred on open, so the dialog has no element of its own to restore. Waits a
+   * frame because the trigger remounts inside its tooltip once the modal closes.
+   */
+  const restoreTriggerFocus = () => {
+    window.requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
+  };
+
   const handleClose = () => {
     setIsOpen(false);
+    restoreTriggerFocus();
   };
 
   const handleApply = () => {
@@ -190,6 +200,10 @@ const embedTriggerClass = css({
 const modalFrameClass = css({
   display: 'grid',
   gap: '6',
+  // The shared Modal frame caps its height and hides overflow, so the content
+  // scrolls itself; a tall preview would otherwise push Insert off screen.
+  minHeight: '0',
+  overflowY: 'auto',
   width: 'full',
   maxWidth: '4xl',
   paddingX: '8',

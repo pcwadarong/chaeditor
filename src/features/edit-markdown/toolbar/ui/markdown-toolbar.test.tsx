@@ -286,6 +286,20 @@ describe('MarkdownToolbar', () => {
     });
   });
 
+  it.each(['Embed', 'Video'])(
+    'Under Cancel in the %s modal, MarkdownToolbar must return focus to the trigger',
+    async name => {
+      render(<ToolbarHarness />);
+
+      fireEvent.click(screen.getByRole('button', { name }));
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      await waitFor(() => {
+        expect(document.activeElement).toBe(screen.getByRole('button', { name }));
+      });
+    },
+  );
+
   it('Under a YouTube URL in the embed modal, MarkdownToolbar must insert Video syntax', async () => {
     render(<ToolbarHarness />);
 
