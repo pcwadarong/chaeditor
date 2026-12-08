@@ -146,6 +146,56 @@ export const insertTemplate = (
 };
 
 /**
+ * Returns the line breaks needed so text placed between start and end sits on its own
+ * lines. Custom block syntax only parses as a whole line, so a tag glued to
+ * neighboring text stays plain text.
+ */
+const getBlockLinePadding = (value: string, start: number, end: number) => ({
+  leading: start > 0 && value[start - 1] !== '\n' ? '\n' : '',
+  trailing: end < value.length && value[end] !== '\n' ? '\n' : '',
+});
+
+/**
+ * Replaces the current selection with a block template on its own lines, adding a
+ * line break before or after only where the neighboring text needs one.
+ */
+export const insertBlockTemplate = (
+  textarea: HTMLTextAreaElement,
+  template: string,
+  cursorOffset = template.length,
+) => {
+  const { leading, trailing } = getBlockLinePadding(
+    textarea.value,
+    textarea.selectionStart,
+    textarea.selectionEnd,
+  );
+
+  return insertTemplate(
+    textarea,
+    `${leading}${template}${trailing}`,
+    leading.length + cursorOffset,
+  );
+};
+
+/**
+ * Wraps the current selection in block markers that sit on their own lines.
+ */
+export const wrapSelectionAsBlock = (
+  textarea: HTMLTextAreaElement,
+  before: string,
+  after: string,
+  placeholder?: string,
+) => {
+  const { leading, trailing } = getBlockLinePadding(
+    textarea.value,
+    textarea.selectionStart,
+    textarea.selectionEnd,
+  );
+
+  return wrapSelection(textarea, `${leading}${before}`, `${after}${trailing}`, placeholder);
+};
+
+/**
  * Restores the selection range on the rendered textarea after state updates.
  */
 export const restoreCursor = (textarea: HTMLTextAreaElement, start: number, end: number) => {

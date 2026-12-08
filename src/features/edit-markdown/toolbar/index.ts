@@ -10,6 +10,7 @@ export type {
   MarkdownToolbarUiLabels,
   MarkdownToolbarUiRegistry,
   MathEmbedPopoverRenderProps,
+  SiteEmbedModalRenderProps,
   TextColorPopoverRenderProps,
   ToolbarActionItem,
   ToolbarSection,

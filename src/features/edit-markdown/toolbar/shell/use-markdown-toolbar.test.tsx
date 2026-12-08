@@ -148,6 +148,33 @@ describe('useMarkdownToolbar', () => {
     });
   });
 
+  it('Under the code block action in the middle of a line, the toolbar must put the fence on its own lines', async () => {
+    const { result, textarea } = renderMarkdownToolbarHook();
+    textarea.value = 'see this';
+    textarea.setSelectionRange(4, 8);
+
+    getToolbarActionByLabel(result.current.toolbarSections, 'Code block').onClick();
+
+    await waitFor(() => {
+      expect(textarea.value).toBe('see \n```ts\nthis\n```');
+      expect(textarea.selectionStart).toBe('see \n```ts\n'.length);
+      expect(textarea.selectionEnd).toBe('see \n```ts\nthis'.length);
+    });
+  });
+
+  it('Under the table action at the end of a line, the toolbar must start the table on a new line', async () => {
+    const { result, textarea } = renderMarkdownToolbarHook();
+    textarea.value = 'Intro';
+    textarea.setSelectionRange(5, 5);
+
+    getToolbarActionByLabel(result.current.toolbarSections, 'Table').onClick();
+
+    await waitFor(() => {
+      expect(textarea.value.startsWith('Intro\n| Heading1 |')).toBe(true);
+      expect(textarea.selectionStart).toBe('Intro\n| '.length);
+    });
+  });
+
   it('Under an empty editor state, the Toggle action must insert the toggle template', async () => {
     const { result, textarea } = renderMarkdownToolbarHook();
 

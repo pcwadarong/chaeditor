@@ -11,6 +11,7 @@ import {
 import { ImageEmbedModal } from '@/features/edit-markdown/image';
 import { LinkEmbedPopover } from '@/features/edit-markdown/link';
 import { MathEmbedPopover } from '@/features/edit-markdown/math';
+import { SiteEmbedModal } from '@/features/edit-markdown/site-embed';
 import type {
   AlignPopoverRenderProps,
   FileEmbedPopoverRenderProps,
@@ -19,6 +20,7 @@ import type {
   MarkdownToolbarPopoverRegistry,
   MarkdownToolbarUiRegistry,
   MathEmbedPopoverRenderProps,
+  SiteEmbedModalRenderProps,
   TextColorPopoverRenderProps,
   VideoEmbedModalRenderProps,
 } from '@/features/edit-markdown/toolbar/contracts/markdown-toolbar.types';
@@ -35,6 +37,7 @@ export type ResolvedMarkdownToolbarUiRegistry = {
   renderImageEmbedModal: (props: ImageEmbedModalRenderProps) => React.ReactNode;
   renderLinkEmbedPopover: (props: LinkEmbedPopoverRenderProps) => React.ReactNode;
   renderMathEmbedPopover: (props: MathEmbedPopoverRenderProps) => React.ReactNode;
+  renderSiteEmbedModal: (props: SiteEmbedModalRenderProps) => React.ReactNode;
   renderTextColorPopover: (props: TextColorPopoverRenderProps) => React.ReactNode;
   renderTogglePopover: (props: React.ComponentProps<typeof ToolbarTokenPopover>) => React.ReactNode;
   renderVideoEmbedModal: (props: VideoEmbedModalRenderProps) => React.ReactNode;
@@ -51,6 +54,7 @@ export const createDefaultMarkdownToolbarUiRegistry = (): MarkdownToolbarPopover
   imageEmbedModal: props => <ImageEmbedModal {...props} />,
   linkEmbedPopover: props => <LinkEmbedPopover {...props} />,
   mathEmbedPopover: props => <MathEmbedPopover {...props} />,
+  siteEmbedModal: props => <SiteEmbedModal {...props} />,
   textColorPopover: props => <TextColorPopover {...props} />,
   togglePopover: props => <ToolbarTokenPopover {...props} />,
   videoEmbedModal: props => <VideoEmbedModal {...props} />,
@@ -80,6 +84,8 @@ export const resolveMarkdownToolbarUiRegistry = (
       (hostRegistry?.linkEmbedPopover ?? defaultRegistry.linkEmbedPopover)?.(props),
     renderMathEmbedPopover: props =>
       (hostRegistry?.mathEmbedPopover ?? defaultRegistry.mathEmbedPopover)?.(props),
+    renderSiteEmbedModal: props =>
+      (hostRegistry?.siteEmbedModal ?? defaultRegistry.siteEmbedModal)?.(props),
     renderTextColorPopover: props =>
       (hostRegistry?.textColorPopover ?? defaultRegistry.textColorPopover)?.(props),
     renderTogglePopover: props =>

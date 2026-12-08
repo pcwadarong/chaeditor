@@ -4,11 +4,12 @@ import type { MarkdownRendererHostAdapters, MarkdownSegment } from '@/entities/e
 import { MarkdownAttachment } from '@/shared/ui/markdown/markdown-attachment';
 import { MarkdownGallery } from '@/shared/ui/markdown/markdown-gallery';
 import { MarkdownMath } from '@/shared/ui/markdown/markdown-math';
+import { MarkdownSiteEmbed } from '@/shared/ui/markdown/markdown-site-embed';
 import { MarkdownVideo } from '@/shared/ui/markdown/markdown-video';
 
 type RichMarkdownCustomSegment = Extract<
   MarkdownSegment,
-  { type: 'attachment' | 'gallery' | 'math' | 'video' }
+  { type: 'attachment' | 'embed' | 'gallery' | 'math' | 'video' }
 >;
 
 export type RichMarkdownSegmentRendererArgs<TSegment extends RichMarkdownCustomSegment> = {
@@ -19,6 +20,9 @@ export type RichMarkdownSegmentRendererArgs<TSegment extends RichMarkdownCustomS
 export type RichMarkdownRendererRegistry = {
   attachment: (
     args: RichMarkdownSegmentRendererArgs<Extract<MarkdownSegment, { type: 'attachment' }>>,
+  ) => React.ReactNode;
+  embed: (
+    args: RichMarkdownSegmentRendererArgs<Extract<MarkdownSegment, { type: 'embed' }>>,
   ) => React.ReactNode;
   gallery: (
     args: RichMarkdownSegmentRendererArgs<Extract<MarkdownSegment, { type: 'gallery' }>>,
@@ -49,6 +53,13 @@ export const createDefaultRichMarkdownRendererRegistry = (
       href={segment.href}
       key={key}
       resolveAttachmentHref={adapters?.resolveAttachmentHref}
+    />
+  ),
+  embed: ({ key, segment }) => (
+    <MarkdownSiteEmbed
+      figmaEmbedHost={adapters?.figmaEmbedHost}
+      key={key}
+      reference={segment.reference}
     />
   ),
   gallery: ({ key, segment }) => (

@@ -5,5 +5,6 @@ export { MarkdownImage } from '@/shared/ui/markdown/markdown-image';
 export { MarkdownMath } from '@/shared/ui/markdown/markdown-math';
 export { MarkdownMermaid } from '@/shared/ui/markdown/markdown-mermaid';
 export { MarkdownRenderer } from '@/shared/ui/markdown/markdown-renderer';
+export { MarkdownSiteEmbed } from '@/shared/ui/markdown/markdown-site-embed';
 export { MarkdownSpoilerButton } from '@/shared/ui/markdown/markdown-spoiler-button';
 export { MarkdownVideo } from '@/shared/ui/markdown/markdown-video';

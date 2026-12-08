@@ -25,7 +25,8 @@ export type MarkdownToolbarPresetItemKey =
   | 'file-embed'
   | 'image-embed'
   | 'link-embed'
-  | 'video-embed';
+  | 'video-embed'
+  | 'site-embed';
 
 export type MarkdownToolbarPresetSection = {
   itemKeys: MarkdownToolbarPresetItemKey[];
@@ -58,7 +59,14 @@ export const DEFAULT_MARKDOWN_TOOLBAR_PRESET: MarkdownToolbarPresetSection[] = [
     key: 'block-syntax',
   },
   {
-    itemKeys: ['math-embed', 'file-embed', 'image-embed', 'link-embed', 'video-embed'],
+    itemKeys: [
+      'math-embed',
+      'file-embed',
+      'image-embed',
+      'link-embed',
+      'video-embed',
+      'site-embed',
+    ],
     key: 'embed-and-media',
   },
 ];
