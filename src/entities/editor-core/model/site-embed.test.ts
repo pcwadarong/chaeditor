@@ -29,6 +29,23 @@ describe('site embed helpers', () => {
     ).toBeNull();
   });
 
+  it('Under a CodePen embed preview URL, extractEmbedUrlReference must use the segment after preview as the id', () => {
+    expect(extractEmbedUrlReference('https://codepen.io/chaen-dev/embed/preview/gOdEZqB')).toEqual({
+      id: 'gOdEZqB',
+      provider: 'codepen',
+      user: 'chaen-dev',
+    });
+  });
+
+  it('Under a private CodePen URL with an access token, extractEmbedUrlReference must reject it', () => {
+    expect(
+      extractEmbedUrlReference(
+        'https://codepen.io/editor/alice/pen/01a230c6-abd1-73bc-ac1f-af207177b3bb/0123abcd',
+      ),
+    ).toBeNull();
+    expect(extractEmbedUrlReference('https://codepen.io/alice/pen/gOdEZqB/0123abcd')).toBeNull();
+  });
+
   it('Under Figma URLs, extractEmbedUrlReference must return the type, key, and dash-form node id', () => {
     expect(
       extractEmbedUrlReference(

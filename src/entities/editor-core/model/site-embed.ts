@@ -144,15 +144,21 @@ export const extractEmbedUrlReference = (value: string): EmbedUrlReference | nul
 
   const segments = getPathSegments(url.pathname);
 
-  // codepen.io/{user}/pen/{id}, the full, details, debug, and embed views, and the
-  // 2.0 editor's codepen.io/editor/{user}/pen/{id}. Team pens (`team/{name}`) need a
-  // different embed path and are not supported.
+  // codepen.io/{user}/pen/{id}, the full, details, debug, embed, and embed/preview
+  // views, and the 2.0 editor's codepen.io/editor/{user}/pen/{id}. Team pens
+  // (`team/{name}`) need a different embed path and are not supported.
   if (isHost(url.hostname, 'codepen.io')) {
-    const [user, view, id] = segments[0] === 'editor' ? segments.slice(1) : segments;
+    const [user, view, ...rest] = segments[0] === 'editor' ? segments.slice(1) : segments;
 
     if (user === 'team') return null;
 
     if (!view || !CODEPEN_PEN_VIEWS.has(view)) return null;
+
+    const [id, ...extra] = view === 'embed' && rest[0] === 'preview' ? rest.slice(1) : rest;
+
+    // A trailing segment is a private pen's access token. Posts never store tokens, so
+    // the embed would load without it and fail; reject instead of dropping it.
+    if (extra.length > 0) return null;
 
     return normalizeSiteEmbedReference({ id, provider: 'codepen', user });
   }
