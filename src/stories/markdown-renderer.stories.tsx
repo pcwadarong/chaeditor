@@ -125,3 +125,22 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/**
+ * CodePen, Figma, and Behance embeds next to a YouTube video. Each iframe loads the
+ * live provider, so a blank frame here usually means the provider blocked the request.
+ */
+export const SiteEmbeds: Story = {
+  args: {
+    markdown: [
+      '## CodePen',
+      '<Embed provider="codepen" user="trusktr" id="01a230c6-abd1-73bc-ac1f-af207177b3bb" />',
+      '## Figma',
+      '<Embed provider="figma" type="proto" id="nrPSsILSYjesyc5UHjYYa4" />',
+      '## Behance',
+      '<Embed provider="behance" id="259341963" />',
+      '## YouTube',
+      '<Video provider="youtube" id="dQw4w9WgXcQ" />',
+    ].join('\n\n'),
+  },
+};

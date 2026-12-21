@@ -73,6 +73,24 @@ export {
   wrapSelection,
 } from '@/entities/editor-core/model/selection-utils';
 export type {
+  BehanceEmbedReference,
+  CodepenEmbedReference,
+  EmbedUrlReference,
+  FigmaEmbedReference,
+  FigmaEmbedType,
+  SiteEmbedFrame,
+  SiteEmbedProvider,
+  SiteEmbedReference,
+} from '@/entities/editor-core/model/site-embed';
+export {
+  createSiteEmbedMarkdown,
+  DEFAULT_FIGMA_EMBED_HOST,
+  extractEmbedUrlReference,
+  FIGMA_EMBED_TYPES,
+  normalizeSiteEmbedReference,
+  resolveSiteEmbedFrame,
+} from '@/entities/editor-core/model/site-embed';
+export type {
   ChaeditorThemeDefinition,
   ChaeditorThemeVariableName,
 } from '@/entities/editor-core/model/theme-contract';

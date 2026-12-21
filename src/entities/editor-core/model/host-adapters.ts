@@ -115,6 +115,11 @@ export type FetchLinkPreviewMeta = (
 export type MarkdownRendererHostAdapters = {
   /** Optional metadata fetcher for rich link preview cards. */
   fetchLinkPreviewMeta?: FetchLinkPreviewMeta;
+  /**
+   * Identifies the embedding site to Figma through its required `embed-host`
+   * parameter. Letters, digits, `.`, `_`, and `-` only. Defaults to `chaeditor`.
+   */
+  figmaEmbedHost?: string;
   /** Optional label overrides for the built-in image viewer. */
   imageViewerLabels?: Partial<MarkdownImageViewerLabels>;
   /** Optional image renderer override for framework-specific image primitives. */

@@ -7,6 +7,10 @@ import {
   toggleHeadingLine,
   wrapSelection,
 } from '@/entities/editor-core';
+import {
+  insertBlockTemplate,
+  wrapSelectionAsBlock,
+} from '@/entities/editor-core/model/selection-utils';
 
 /**
  * Creates a detached textarea with a value and selection range for line tests.
@@ -117,5 +121,62 @@ describe('continueMarkdownList', () => {
     const textarea = createTextarea(value, value.length);
 
     expect(continueMarkdownList(textarea)).toBe('');
+  });
+});
+
+describe('insertBlockTemplate', () => {
+  const tag = '<Embed provider="behance" id="1" />';
+
+  it('in the middle of a line, it must put the template on its own line', () => {
+    const textarea = createTextarea('Hello world', 5);
+
+    expect(insertBlockTemplate(textarea, tag)).toBe(`Hello\n${tag}\n world`);
+    expect(getPendingSelection(textarea)).toEqual({
+      end: 6 + tag.length,
+      start: 6 + tag.length,
+    });
+  });
+
+  it('at the start of a line, it must add only the trailing line break', () => {
+    const textarea = createTextarea('# Title', 0);
+
+    expect(insertBlockTemplate(textarea, tag)).toBe(`${tag}\n# Title`);
+  });
+
+  it('on an empty line between lines, it must not add any line break', () => {
+    const textarea = createTextarea('one\n\ntwo', 4);
+
+    expect(insertBlockTemplate(textarea, tag)).toBe(`one\n${tag}\ntwo`);
+  });
+
+  it('at the end of a line, it must add only the leading line break', () => {
+    const textarea = createTextarea('one', 3);
+
+    expect(insertBlockTemplate(textarea, tag)).toBe(`one\n${tag}`);
+  });
+
+  it('with a cursor offset, it must shift the caret past the added line break', () => {
+    const textarea = createTextarea('one', 3);
+
+    insertBlockTemplate(textarea, ':::toggle # \n:::', ':::toggle # '.length);
+
+    expect(getPendingSelection(textarea)).toEqual({
+      end: 4 + ':::toggle # '.length,
+      start: 4 + ':::toggle # '.length,
+    });
+  });
+});
+
+describe('wrapSelectionAsBlock', () => {
+  it('for a selection inside a line, it must put the block markers on their own lines', () => {
+    const textarea = createTextarea('say hi now', 4, 6);
+
+    expect(wrapSelectionAsBlock(textarea, ':::align center\n', '\n:::')).toBe(
+      'say \n:::align center\nhi\n:::\n now',
+    );
+    expect(getPendingSelection(textarea)).toEqual({
+      end: 'say \n:::align center\nhi'.length,
+      start: 'say \n:::align center\n'.length,
+    });
   });
 });

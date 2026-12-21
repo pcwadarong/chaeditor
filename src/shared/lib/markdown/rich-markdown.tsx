@@ -62,6 +62,10 @@ export const renderRichMarkdown = ({
       return resolvedRenderers.video({ key, segment });
     }
 
+    if (segment.type === 'embed') {
+      return resolvedRenderers.embed({ key, segment });
+    }
+
     if (segment.type === 'attachment') {
       return resolvedRenderers.attachment({ key, segment });
     }

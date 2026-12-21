@@ -3,6 +3,7 @@ import type { FileEmbedApplyPayload } from '@/features/edit-markdown/file';
 import type { ImageEmbedApplyPayload } from '@/features/edit-markdown/image';
 import type { LinkEmbedMode } from '@/features/edit-markdown/link';
 import type { MathEmbedApplyPayload } from '@/features/edit-markdown/math';
+import type { SiteEmbedApplyPayload } from '@/features/edit-markdown/site-embed';
 import type {
   AlignPopoverRenderProps,
   FileEmbedPopoverRenderProps,
@@ -10,6 +11,7 @@ import type {
   LinkEmbedPopoverRenderProps,
   MarkdownToolbarUiLabels,
   MathEmbedPopoverRenderProps,
+  SiteEmbedModalRenderProps,
   TextColorPopoverRenderProps,
   ToolbarCustomItem,
   VideoEmbedModalRenderProps,
@@ -82,6 +84,7 @@ export const createEmbedItems = ({
   handleImageApply,
   handleLinkApply,
   handleMathApply,
+  handleSiteEmbedApply,
   handleVideoApply,
   labels,
   popoverTriggerClassName,
@@ -93,6 +96,7 @@ export const createEmbedItems = ({
   handleImageApply: (payload: ImageEmbedApplyPayload, closePopover?: ClosePopover) => void;
   handleLinkApply: (url: string, mode: LinkEmbedMode, closePopover?: ClosePopover) => void;
   handleMathApply: (payload: MathEmbedApplyPayload, closePopover?: ClosePopover) => void;
+  handleSiteEmbedApply: (payload: SiteEmbedApplyPayload, closePopover?: ClosePopover) => void;
   handleVideoApply: (payload: VideoEmbedApplyPayload, closePopover?: ClosePopover) => void;
   labels?: MarkdownToolbarUiLabels;
   popoverTriggerClassName: string;
@@ -148,6 +152,15 @@ export const createEmbedItems = ({
         onTriggerMouseDown,
         triggerClassName: popoverTriggerClassName,
       } satisfies VideoEmbedModalRenderProps),
+    ),
+    createToolbarCustomItem(
+      'site-embed',
+      toolbarUiRegistry.renderSiteEmbedModal({
+        figmaEmbedHost: adapters?.figmaEmbedHost,
+        onApply: handleSiteEmbedApply,
+        onTriggerMouseDown,
+        triggerClassName: popoverTriggerClassName,
+      } satisfies SiteEmbedModalRenderProps),
     ),
   ];
 };

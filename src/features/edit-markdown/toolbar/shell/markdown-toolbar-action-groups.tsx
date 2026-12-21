@@ -82,10 +82,15 @@ export const createTextStructureActions = (applyPrefix: ApplyPrefix): ToolbarAct
  * Returns the block-level syntax actions for the toolbar.
  */
 export const createBlockSyntaxActions = ({
+  applyBlockTemplate,
+  applyBlockWrap,
   applyPrefix,
   applyTemplate,
   applyWrap,
 }: {
+  /** Tables and code fences only parse when they start on their own line. */
+  applyBlockTemplate: ApplyTemplate;
+  applyBlockWrap: ApplyWrap;
   applyPrefix: ApplyPrefix;
   applyTemplate: ApplyTemplate;
   applyWrap: ApplyWrap;
@@ -106,13 +111,13 @@ export const createBlockSyntaxActions = ({
     icon: <CodeBlockIcon aria-hidden color="current" size="sm" />,
     key: 'code-block',
     label: 'Code block',
-    onClick: () => applyWrap('```ts\n', '\n```', 'Enter code here'),
+    onClick: () => applyBlockWrap('```ts\n', '\n```', 'Enter code here'),
   },
   {
     icon: <TableIcon aria-hidden color="current" size="sm" />,
     key: 'table',
     label: 'Table',
-    onClick: () => applyTemplate(tableTemplate, 2),
+    onClick: () => applyBlockTemplate(tableTemplate, 2),
   },
   {
     icon: <SpoilerIcon aria-hidden color="current" size="sm" />,

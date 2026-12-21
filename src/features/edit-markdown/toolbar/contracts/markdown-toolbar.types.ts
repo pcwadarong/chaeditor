@@ -10,6 +10,7 @@ import type { ColorStylePopoverLabels } from '@/features/edit-markdown/formattin
 import type { ImageEmbedApplyPayload } from '@/features/edit-markdown/image';
 import type { LinkEmbedMode, LinkEmbedPopoverLabels } from '@/features/edit-markdown/link';
 import type { MathEmbedApplyPayload } from '@/features/edit-markdown/math';
+import type { SiteEmbedApplyPayload } from '@/features/edit-markdown/site-embed';
 import type {
   ToolbarTokenPopoverLabels,
   ToolbarTokenPopoverProps,
@@ -76,6 +77,7 @@ export type MarkdownToolbarPopoverRegistry = {
   imageEmbedModal?: (props: ImageEmbedModalRenderProps) => React.ReactNode;
   linkEmbedPopover?: (props: LinkEmbedPopoverRenderProps) => React.ReactNode;
   mathEmbedPopover?: (props: MathEmbedPopoverRenderProps) => React.ReactNode;
+  siteEmbedModal?: (props: SiteEmbedModalRenderProps) => React.ReactNode;
   textColorPopover?: (props: TextColorPopoverRenderProps) => React.ReactNode;
   togglePopover?: (props: ToolbarTokenPopoverProps) => React.ReactNode;
   videoEmbedModal?: (props: VideoEmbedModalRenderProps) => React.ReactNode;
@@ -177,6 +179,21 @@ export type VideoEmbedModalRenderProps = {
   onTriggerMouseDown?: React.MouseEventHandler<HTMLButtonElement>;
   /** Optional upload adapter. When omitted, upload-specific actions should be disabled. */
   onUploadVideo?: MarkdownEditorHostAdapters['uploadVideo'];
+  triggerClassName?: string;
+};
+
+/**
+ * Props passed to a custom site embed (CodePen, Figma, Behance) modal renderer.
+ */
+export type SiteEmbedModalRenderProps = {
+  /** Figma `embed-host` value for previews, from the renderer adapters. */
+  figmaEmbedHost?: string;
+  /**
+   * Inserts the pasted embed. A YouTube reference is written as `<Video>` markdown,
+   * everything else as `<Embed>` markdown.
+   */
+  onApply: (payload: SiteEmbedApplyPayload, closePopover?: ClosePopover) => void;
+  onTriggerMouseDown?: React.MouseEventHandler<HTMLButtonElement>;
   triggerClassName?: string;
 };
 

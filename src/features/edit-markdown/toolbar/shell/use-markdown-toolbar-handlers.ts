@@ -15,15 +15,19 @@ import {
 } from '@/entities/editor-core/model/markdown-templates';
 import {
   applyTextareaTransform,
+  insertBlockTemplate,
   insertTemplate,
   prefixLine,
   toggleHeadingLine,
   wrapSelection,
+  wrapSelectionAsBlock,
 } from '@/entities/editor-core/model/selection-utils';
+import { createSiteEmbedMarkdown } from '@/entities/editor-core/model/site-embed';
 import type { FileEmbedApplyPayload } from '@/features/edit-markdown/file';
 import type { ImageEmbedApplyPayload } from '@/features/edit-markdown/image';
 import type { LinkEmbedMode } from '@/features/edit-markdown/link';
 import type { MathEmbedApplyPayload } from '@/features/edit-markdown/math';
+import type { SiteEmbedApplyPayload } from '@/features/edit-markdown/site-embed';
 import type { VideoEmbedApplyPayload } from '@/features/edit-markdown/video';
 import type { ClosePopover } from '@/shared/ui/popover/popover';
 
@@ -33,6 +37,9 @@ type ToolbarTextareaArgs = {
 };
 
 type ToolbarEditingHelpers = ToolbarTextareaArgs & {
+  /** Inserts block syntax on its own lines so the parser recognizes it. */
+  applyBlockTemplate: (template: string, cursorOffset?: number) => void;
+  applyBlockWrap: (before: string, after: string, placeholder?: string) => void;
   applyHeading: (level: 1 | 2 | 3 | 4) => void;
   applyPrefix: (prefix: string) => void;
   applyTemplate: (template: string, cursorOffset?: number) => void;
@@ -72,6 +79,20 @@ export const useMarkdownToolbarEditingHelpers = ({
     [applyTextTransform],
   );
 
+  const applyBlockTemplate = React.useCallback(
+    (template: string, cursorOffset?: number) => {
+      applyTextTransform(textarea => insertBlockTemplate(textarea, template, cursorOffset));
+    },
+    [applyTextTransform],
+  );
+
+  const applyBlockWrap = React.useCallback(
+    (before: string, after: string, placeholder?: string) => {
+      applyTextTransform(textarea => wrapSelectionAsBlock(textarea, before, after, placeholder));
+    },
+    [applyTextTransform],
+  );
+
   const applyWrap = React.useCallback(
     (before: string, after: string, placeholder?: string) => {
       applyTextTransform(textarea => wrapSelection(textarea, before, after, placeholder));
@@ -94,6 +115,8 @@ export const useMarkdownToolbarEditingHelpers = ({
   );
 
   return {
+    applyBlockTemplate,
+    applyBlockWrap,
     applyHeading,
     applyPrefix,
     applyTemplate,
@@ -109,24 +132,24 @@ export const useMarkdownToolbarEditingHelpers = ({
  * Applies aligned block markdown from the toolbar.
  */
 export const useAlignHandler = ({
-  applyTemplate,
-  applyWrap,
+  applyBlockTemplate,
+  applyBlockWrap,
   getSelectedText,
-}: Pick<ToolbarEditingHelpers, 'applyTemplate' | 'applyWrap' | 'getSelectedText'>) => {
+}: Pick<ToolbarEditingHelpers, 'applyBlockTemplate' | 'applyBlockWrap' | 'getSelectedText'>) => {
   const applyAlign = React.useCallback(
     (align: 'center' | 'left' | 'right') => {
       const selectedText = getSelectedText();
 
       if (selectedText) {
-        applyWrap(`:::align ${align}\n`, '\n:::', 'Text');
+        applyBlockWrap(`:::align ${align}\n`, '\n:::', 'Text');
         return;
       }
 
       const alignBlock = createAlignBlockMarkdown(align);
 
-      applyTemplate(alignBlock.text, alignBlock.cursorOffset);
+      applyBlockTemplate(alignBlock.text, alignBlock.cursorOffset);
     },
-    [applyTemplate, applyWrap, getSelectedText],
+    [applyBlockTemplate, applyBlockWrap, getSelectedText],
   );
 
   return React.useCallback(
@@ -175,13 +198,12 @@ export const useImageHandler = ({
         return;
       }
 
-      const nextValue =
-        payload.mode === 'gallery'
-          ? createImageGalleryMarkdown(payload.items)
-          : createImageEmbedMarkdownGroup(payload.items);
-
+      // A gallery is a ::: block; standalone images are inline markdown and can sit
+      // anywhere in a line.
       applyTextTransform(currentTextarea =>
-        insertTemplate(currentTextarea, nextValue, nextValue.length),
+        payload.mode === 'gallery'
+          ? insertBlockTemplate(currentTextarea, createImageGalleryMarkdown(payload.items))
+          : insertTemplate(currentTextarea, createImageEmbedMarkdownGroup(payload.items)),
       );
       closePopover?.({ restoreFocus: false });
     },
@@ -192,31 +214,40 @@ export const useImageHandler = ({
  * Applies file attachment markdown from the toolbar.
  */
 export const useAttachmentHandler = ({
-  applyTemplate,
-}: Pick<ToolbarEditingHelpers, 'applyTemplate'>) =>
+  applyBlockTemplate,
+}: Pick<ToolbarEditingHelpers, 'applyBlockTemplate'>) =>
   React.useCallback(
     (attachment: FileEmbedApplyPayload, closePopover?: ClosePopover) => {
-      applyTemplate(createAttachmentEmbedMarkdown(attachment));
+      applyBlockTemplate(createAttachmentEmbedMarkdown(attachment));
       closePopover?.({ restoreFocus: false });
     },
-    [applyTemplate],
+    [applyBlockTemplate],
   );
 
 /**
  * Applies math markdown from the toolbar.
  */
-export const useMathHandler = ({ applyTemplate }: Pick<ToolbarEditingHelpers, 'applyTemplate'>) =>
+export const useMathHandler = ({
+  applyBlockTemplate,
+  applyTemplate,
+}: Pick<ToolbarEditingHelpers, 'applyBlockTemplate' | 'applyTemplate'>) =>
   React.useCallback(
     (payload: MathEmbedApplyPayload, closePopover?: ClosePopover) => {
-      applyTemplate(
-        createMathEmbedMarkdown({
-          formula: payload.formula,
-          isBlock: payload.isBlock,
-        }),
-      );
+      const markdown = createMathEmbedMarkdown({
+        formula: payload.formula,
+        isBlock: payload.isBlock,
+      });
+
+      // Block math comes padded with line breaks on both sides; drop them so only the
+      // breaks the surrounding text needs are added.
+      if (payload.isBlock) {
+        applyBlockTemplate(markdown.trim());
+      } else {
+        applyTemplate(markdown);
+      }
       closePopover?.({ restoreFocus: false });
     },
-    [applyTemplate],
+    [applyBlockTemplate, applyTemplate],
   );
 
 /**
@@ -246,35 +277,56 @@ export const useBackgroundColorHandler = ({
   );
 
 /**
+ * Applies embed markdown from the toolbar. YouTube URLs pasted into the embed modal
+ * keep the `<Video>` syntax so every YouTube post uses one form.
+ */
+export const useSiteEmbedHandler = ({
+  applyBlockTemplate,
+}: Pick<ToolbarEditingHelpers, 'applyBlockTemplate'>) =>
+  React.useCallback(
+    ({ reference }: SiteEmbedApplyPayload, closePopover?: ClosePopover) => {
+      applyBlockTemplate(
+        reference.provider === 'youtube'
+          ? createYoutubeEmbedMarkdown(reference.videoId)
+          : createSiteEmbedMarkdown(reference),
+      );
+      closePopover?.({ restoreFocus: false });
+    },
+    [applyBlockTemplate],
+  );
+
+/**
  * Applies uploaded or YouTube video markdown from the toolbar.
  */
-export const useVideoHandler = ({ applyTemplate }: Pick<ToolbarEditingHelpers, 'applyTemplate'>) =>
+export const useVideoHandler = ({
+  applyBlockTemplate,
+}: Pick<ToolbarEditingHelpers, 'applyBlockTemplate'>) =>
   React.useCallback(
     (payload: VideoEmbedApplyPayload, closePopover?: ClosePopover) => {
       if (payload.provider === 'upload') {
         if (!payload.src) return;
 
-        applyTemplate(createUploadedVideoEmbedMarkdown(payload.src));
+        applyBlockTemplate(createUploadedVideoEmbedMarkdown(payload.src));
         closePopover?.({ restoreFocus: false });
         return;
       }
 
       if (!payload.videoId) return;
 
-      applyTemplate(createYoutubeEmbedMarkdown(payload.videoId));
+      applyBlockTemplate(createYoutubeEmbedMarkdown(payload.videoId));
       closePopover?.({ restoreFocus: false });
     },
-    [applyTemplate],
+    [applyBlockTemplate],
   );
 
 /**
  * Applies toggle block markdown from the toolbar.
  */
 export const useToggleHandler = ({
-  applyTemplate,
+  applyBlockTemplate,
   getSelectedText,
   textareaRef,
-}: Pick<ToolbarEditingHelpers, 'applyTemplate' | 'getSelectedText' | 'textareaRef'>) =>
+}: Pick<ToolbarEditingHelpers, 'applyBlockTemplate' | 'getSelectedText' | 'textareaRef'>) =>
   React.useCallback(
     (level: 1 | 2 | 3 | 4) => {
       if (!textareaRef.current) return;
@@ -282,7 +334,7 @@ export const useToggleHandler = ({
       const selectedText = getSelectedText();
       const toggleBlock = createToggleBlockMarkdown(level, selectedText);
 
-      applyTemplate(toggleBlock.text, toggleBlock.cursorOffset);
+      applyBlockTemplate(toggleBlock.text, toggleBlock.cursorOffset);
     },
-    [applyTemplate, getSelectedText, textareaRef],
+    [applyBlockTemplate, getSelectedText, textareaRef],
   );
