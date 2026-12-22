@@ -247,6 +247,27 @@ describe('validateDataBlocks', () => {
     );
   });
 
+  it.each([
+    ['a quote', ['> ```steps', '> 1. A', '> 3. B', '> ```'], [3]],
+    ['a list item', ['- ```steps', '  1. A', '  3. B', '  ```'], [3]],
+    [
+      'a body line that only looks like a closing fence',
+      ['```steps', '1. A', '2. B', '```js', '```'],
+      [4],
+    ],
+    ['a blank first line', ['```steps', '', '1. A', '3. B', '```'], [4]],
+    ['no closing fence', ['```steps', '1. A', '3. B'], [3]],
+  ])('Under %s, validateDataBlocks must report the document line', (_, markdown, expected) => {
+    expect(validateDataBlocks(lines(...markdown)).map(({ line }) => line)).toEqual(expected);
+  });
+
+  it.each([
+    ['indented code', ['Text', '', '    ```steps', '    oops', '    ```']],
+    ['a backtick in the info string', ['```steps `x`', 'oops']],
+  ])('Under %s, validateDataBlocks must ignore text that is not a fence', (_, markdown) => {
+    expect(validateDataBlocks(lines(...markdown))).toEqual([]);
+  });
+
   it('Under a block quoted inside a longer fence, validateDataBlocks must ignore it', () => {
     expect(validateDataBlocks(lines('````md', '```steps', 'oops', '```', '````'))).toEqual([]);
   });

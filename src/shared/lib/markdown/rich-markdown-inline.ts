@@ -20,7 +20,7 @@ type FenceState = {
  * @param activeFence Active fence state.
  * @returns Fence metadata or null.
  */
-export const getFenceBoundary = (line: string, activeFence: FenceState) => {
+const getFenceBoundary = (line: string, activeFence: FenceState) => {
   const match = line.match(fenceBoundaryPattern);
 
   if (!match) return null;
