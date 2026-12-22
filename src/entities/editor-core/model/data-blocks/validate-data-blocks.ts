@@ -8,6 +8,7 @@ import type {
   DataBlockError,
   DataBlockLanguage,
 } from '@/entities/editor-core/model/data-blocks/types';
+import { parseRichMarkdownSegments } from '@/entities/editor-core/model/rich-markdown-segments';
 
 /** A data block problem located in the whole document. `line` is 1-based. */
 export type MarkdownDataBlockError = DataBlockError & {
@@ -16,6 +17,24 @@ export type MarkdownDataBlockError = DataBlockError & {
 
 type MarkdownRoot = ReturnType<typeof fromMarkdown>;
 type MarkdownNode = MarkdownRoot | MarkdownRoot['children'][number];
+
+const leadingHtmlAliasPattern = /^([\s>]*)<(?=[bh]r\s*\/?>)/i;
+
+/**
+ * Keeps tags the renderer handles itself, such as `<Video />` and `<br />`, from opening an HTML
+ * block, which would hide a fence on the next line. Swapping one character keeps line numbers.
+ */
+const neutralizeRendererTags = (markdown: string) =>
+  markdown
+    .split('\n')
+    .map(line => {
+      const isCustomTag =
+        line.startsWith('<') &&
+        parseRichMarkdownSegments(line).every(segment => segment.type !== 'markdown');
+
+      return isCustomTag ? `&${line.slice(1)}` : line.replace(leadingHtmlAliasPattern, '$1&');
+    })
+    .join('\n');
 
 /**
  * Lists every data block in a document that would fall back to its source text.
@@ -38,5 +57,5 @@ export const validateDataBlocks = (markdown: string): MarkdownDataBlockError[] =
       : result.errors.map(error => ({ ...error, language, line: fenceLine + error.line }));
   };
 
-  return collectErrors(fromMarkdown(markdown));
+  return collectErrors(fromMarkdown(neutralizeRendererTags(markdown)));
 };

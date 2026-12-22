@@ -262,6 +262,23 @@ describe('validateDataBlocks', () => {
   });
 
   it.each([
+    '<Video provider="youtube" id="dQw4w9WgXcQ" />',
+    '<YouTube id="dQw4w9WgXcQ" />',
+    '<Embed provider="codepen" user="team" id="abcdef" />',
+    '<Attachment href="https://example.com/a.pdf" name="a.pdf" />',
+    '<br />',
+    '<hr>',
+  ])('Under a broken block right after %s, validateDataBlocks must report it', tag => {
+    expect(validateDataBlocks(lines(tag, '```steps', '1. A', '3. B', '```'))).toMatchObject([
+      { language: 'steps', line: 4 },
+    ]);
+  });
+
+  it('Under a fence inside raw HTML, validateDataBlocks must ignore it like the renderer', () => {
+    expect(validateDataBlocks(lines('<div>', '```steps', 'oops', '```', '</div>'))).toEqual([]);
+  });
+
+  it.each([
     ['indented code', ['Text', '', '    ```steps', '    oops', '    ```']],
     ['a backtick in the info string', ['```steps `x`', 'oops']],
   ])('Under %s, validateDataBlocks must ignore text that is not a fence', (_, markdown) => {
