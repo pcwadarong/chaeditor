@@ -335,6 +335,15 @@ describe('charts with several numbers', () => {
     expect(parseErrors(language, ...body)).toEqual([message]);
   });
 
+  it('Under a number with more than 15 digits, every chart must reject the line', () => {
+    const message = '2: a number can have up to 15 digits';
+
+    expect(parseErrors('bars', 'A: 1', `B: 1.${'0'.repeat(101)}`)).toEqual([message]);
+    expect(parseErrors('trend', 'A: 1', `B: 1${'0'.repeat(400)}`)).toEqual([message]);
+    expect(parseErrors('share', 'A: 1', 'B: 9007199254740993')).toEqual([message]);
+    expect(parseErrors('bars', 'A: 1', 'B: 999,999,999,999.999')).toEqual([]);
+  });
+
   it('Under percentages rounded one by one, share must accept a total just off 100', () => {
     expect(parseErrors('share', 'unit: %', 'A: 33.3', 'B: 33.3', 'C: 33.3')).toEqual([]);
   });

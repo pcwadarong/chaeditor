@@ -44,6 +44,8 @@ const MAX_ROWS = 20;
 const MIN_SERIES = 2;
 const MAX_SERIES_NAME_LENGTH = 20;
 const MAX_UNIT_LENGTH = 12;
+// JavaScript numbers are exact up to 15 digits. Past that, a printed total can be wrong.
+const MAX_DIGITS = 15;
 const MISSING_VALUE = '-';
 // The label is greedy so that a time such as "09:00: 12" keeps its own colon.
 const rowPattern = /^(.+):\s*(\S.*)$/;
@@ -137,6 +139,11 @@ export const readChart = <TType extends string, TLayout extends string = never>(
               ? `${values.length} numbers in one line need their names in "series:"`
               : `${values.length} numbers in one line, a ${type} block takes one`,
       });
+      return;
+    }
+
+    if (values.some(value => value.replace(/\D/g, '').length > MAX_DIGITS)) {
+      errors.push({ line: number, message: `a number can have up to ${MAX_DIGITS} digits` });
       return;
     }
 
