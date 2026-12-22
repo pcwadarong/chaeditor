@@ -30,6 +30,7 @@ type TriggerMouseDown = React.MouseEventHandler<HTMLButtonElement>;
 export const createHighlightItems = ({
   handleAlignApply,
   handleBackgroundColorApply,
+  handleKeySentenceApply,
   handleTextColorApply,
   labels,
   popoverTriggerClassName,
@@ -37,6 +38,7 @@ export const createHighlightItems = ({
 }: {
   handleAlignApply: (align: 'center' | 'left' | 'right', closePopover?: ClosePopover) => void;
   handleBackgroundColorApply: (colorHex: string, closePopover?: ClosePopover) => void;
+  handleKeySentenceApply: (closePopover?: ClosePopover) => void;
   handleTextColorApply: (colorHex: string, closePopover?: ClosePopover) => void;
   labels?: MarkdownToolbarUiLabels;
   popoverTriggerClassName: string;
@@ -59,6 +61,7 @@ export const createHighlightItems = ({
       toolbarUiRegistry.renderBackgroundColorPopover({
         labels: labels?.backgroundColorPopover,
         onApply: handleBackgroundColorApply,
+        onApplyKeySentence: handleKeySentenceApply,
         onTriggerMouseDown,
         triggerClassName: popoverTriggerClassName,
       } satisfies TextColorPopoverRenderProps),

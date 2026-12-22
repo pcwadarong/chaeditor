@@ -1,5 +1,6 @@
 import React from 'react';
 import { MarkdownAsync } from 'react-markdown';
+import { cx } from 'styled-system/css';
 
 import type { MarkdownRendererHostAdapters } from '@/entities/editor-core';
 import { collectMarkdownImages } from '@/entities/editor-core/model/collect-markdown-images';
@@ -7,6 +8,7 @@ import { getMarkdownOptions } from '@/shared/lib/markdown/markdown-config';
 import {
   markdownBodyClass,
   markdownEmptyTextClass,
+  markdownNumberedHeadingsClass,
 } from '@/shared/lib/markdown/markdown-styles.panda';
 import { renderRichMarkdown } from '@/shared/lib/markdown/rich-markdown';
 import type { PartialRichMarkdownRendererRegistry } from '@/shared/lib/markdown/rich-markdown-renderers';
@@ -16,6 +18,8 @@ type MarkdownRendererProps = {
   emptyText?: string;
   locale?: string;
   markdown: string | null;
+  /** Puts a number badge before each `h2`. Defaults to `false`. */
+  numberedHeadings?: boolean;
   renderers?: PartialRichMarkdownRendererRegistry;
 };
 
@@ -27,6 +31,7 @@ export const MarkdownRenderer = async ({
   emptyText,
   locale,
   markdown,
+  numberedHeadings = false,
   renderers,
 }: MarkdownRendererProps) => {
   if (!markdown) return emptyText ? <p className={markdownEmptyTextClass}>{emptyText}</p> : null;
@@ -37,7 +42,10 @@ export const MarkdownRenderer = async ({
   });
 
   return (
-    <div className={markdownBodyClass} lang={locale}>
+    <div
+      className={cx(markdownBodyClass, numberedHeadings && markdownNumberedHeadingsClass)}
+      lang={locale}
+    >
       {renderRichMarkdown({
         adapters,
         markdown,

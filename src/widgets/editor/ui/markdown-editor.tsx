@@ -19,7 +19,10 @@ import type { MarkdownToolbarUiRegistry } from '@/features/edit-markdown/toolbar
 import { MarkdownToolbar } from '@/features/edit-markdown/toolbar';
 import { mediaQueryDown } from '@/shared/config/breakpoints';
 import { getMarkdownOptions } from '@/shared/lib/markdown/markdown-config';
-import { markdownBodyClass } from '@/shared/lib/markdown/markdown-styles.panda';
+import {
+  markdownBodyClass,
+  markdownNumberedHeadingsClass,
+} from '@/shared/lib/markdown/markdown-styles.panda';
 import { renderRichMarkdown } from '@/shared/lib/markdown/rich-markdown';
 import type { PartialRichMarkdownRendererRegistry } from '@/shared/lib/markdown/rich-markdown-renderers';
 import { attachRef } from '@/shared/lib/react/attach-ref';
@@ -69,6 +72,8 @@ type MarkdownEditorProps = {
   /** Defaults to `card`. `fill` needs a container with a definite height. */
   layout?: MarkdownEditorLayout;
   locale?: string;
+  /** Puts a number badge before each `h2` in the preview. Defaults to `false`. */
+  numberedHeadings?: boolean;
   onChange: (value: string) => void;
   placeholder?: string;
   previewEmptyText?: string;
@@ -99,6 +104,7 @@ const MarkdownEditorBody = ({
   editorHeader,
   layout = 'card',
   locale,
+  numberedHeadings = false,
   onChange,
   placeholder = 'Write markdown content',
   previewEmptyText = 'Nothing to preview yet.',
@@ -197,7 +203,7 @@ const MarkdownEditorBody = ({
 
   const previewNode =
     viewMode === 'edit' ? null : deferredValue.trim().length > 0 ? (
-      <div className={markdownBodyClass}>
+      <div className={cx(markdownBodyClass, numberedHeadings && markdownNumberedHeadingsClass)}>
         {renderRichMarkdown({
           adapters,
           markdown: deferredValue,

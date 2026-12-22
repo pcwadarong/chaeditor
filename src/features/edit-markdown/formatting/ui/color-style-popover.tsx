@@ -4,11 +4,13 @@ import React from 'react';
 import { css } from 'styled-system/css';
 
 import { markdownColorPresets } from '@/shared/lib/markdown/markdown-color-presets';
+import { markdownKeySentenceClass } from '@/shared/lib/markdown/markdown-styles.panda';
 import type { ClosePopover } from '@/shared/ui/popover/popover';
 import { useMarkdownPrimitives } from '@/shared/ui/primitive-registry/markdown-primitive-registry';
 
 export type ColorStylePopoverLabels = {
   getOptionAriaLabel?: (label: string) => string;
+  keySentenceLabel?: string;
   panelLabel: string;
   triggerAriaLabel: string;
   triggerTooltip: string;
@@ -18,6 +20,8 @@ type ColorStylePopoverProps = {
   labels: ColorStylePopoverLabels;
   previewMode: 'background' | 'text';
   onApply: (colorHex: string, closePopover?: ClosePopover) => void;
+  /** Applies the theme-aware highlight. The option is shown only when this is set. */
+  onApplyKeySentence?: (closePopover?: ClosePopover) => void;
   onTriggerMouseDown?: React.MouseEventHandler<HTMLButtonElement>;
   triggerClassName?: string;
   triggerContent: React.ReactNode;
@@ -30,6 +34,7 @@ export const ColorStylePopover = ({
   labels,
   previewMode,
   onApply,
+  onApplyKeySentence,
   onTriggerMouseDown,
   triggerClassName,
   triggerContent,
@@ -49,6 +54,19 @@ export const ColorStylePopover = ({
     >
       {({ closePopover }) => (
         <div className={colorGridClass}>
+          {onApplyKeySentence ? (
+            <Button
+              className={keySentenceButtonClass}
+              onClick={() => onApplyKeySentence(closePopover)}
+              onMouseDown={event => event.preventDefault()}
+              type="button"
+              variant="ghost"
+            >
+              <span className={markdownKeySentenceClass}>
+                {labels.keySentenceLabel ?? 'Key sentence'}
+              </span>
+            </Button>
+          ) : null}
           {markdownColorPresets.map(option => (
             <Button
               aria-label={labels.getOptionAriaLabel?.(option.label) ?? `${option.label} color`}
@@ -84,6 +102,13 @@ const colorGridClass = css({
   gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
   gap: '2',
   minWidth: '[11rem]',
+});
+
+const keySentenceButtonClass = css({
+  gridColumn: '[1 / -1]',
+  minHeight: '9',
+  borderRadius: 'lg',
+  borderColor: 'border',
 });
 
 const colorButtonClass = css({

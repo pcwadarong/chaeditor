@@ -925,6 +925,10 @@
     background: var(--colors-border);
   }
 
+  .bg_primaryMuted {
+    background: var(--colors-primary-muted);
+  }
+
   .bg_\[\#ff5f57\] {
     background: #ff5f57;
   }
@@ -1453,6 +1457,10 @@
     padding-block: var(--spacing-2\.5);
   }
 
+  .grid-c_\[1_\/_-1\] {
+    grid-column: 1 / -1;
+  }
+
   .bd-c_error {
     border-color: var(--colors-error);
   }
@@ -1923,6 +1931,10 @@
     content: Branded tooltip shell;
   }
 
+  .counter-reset_\[chaeditor-section\] {
+    counter-reset: chaeditor-section;
+  }
+
   .td-t_\[0\.08em\] {
     text-decoration-thickness: 0.08em;
   }
@@ -1981,6 +1993,11 @@
 
   .d_inline {
     display: inline;
+  }
+
+  .bx-db_clone {
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
 
   .bx-sh_\[0_1\.125rem_1\.75rem_rgb\(15_23_42_\/_0\.14\)\] {
@@ -3054,6 +3071,13 @@
     background: var(--colors-surface-muted);
   }
 
+  .\[\&_tbody_tr\:nth-child\(even\)_td\]\:bg_\[color-mix\(in_srgb\,_var\(--colors-surface-muted\)_50\%\,_var\(--colors-surface\)\)\]
+    tbody
+    tr:nth-child(even)
+    td {
+    background: color-mix(in srgb, var(--colors-surface-muted) 50%, var(--colors-surface));
+  }
+
   [data-theme='dark'] .dark\:bg_gray\.900 {
     background: var(--colors-gray-900);
   }
@@ -3263,6 +3287,11 @@
     )
     :is(p, li, blockquote, h1, h2, h3, h4, td, th) {
     overflow-wrap: anywhere;
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:counter-increment_\[chaeditor-section\]
+    h2:not(details *):not([data-footnotes] *) {
+    counter-increment: chaeditor-section;
   }
 
   .\[\&_\>_li\:not\(\.task-list-item\)\]\:pos_relative > li:not(.task-list-item) {
@@ -3649,6 +3678,21 @@
     transform: translateY(1px);
   }
 
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:bg_primarySubtle
+    h2:not(details *):not([data-footnotes] *)::before {
+    background: var(--colors-primary-subtle);
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:px_\[0\.35em\]
+    h2:not(details *):not([data-footnotes] *)::before {
+    padding-inline: 0.35em;
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:bdr_\[0\.4em\]
+    h2:not(details *):not([data-footnotes] *)::before {
+    border-radius: 0.4em;
+  }
+
   .\[\&\&\]\:focusVisible\:ring_\[none\].\[\&\&\]\:focusVisible\:ring_\[none\]:is(
       :focus-visible,
       [data-focus-visible]
@@ -3656,11 +3700,66 @@
     outline: var(--borders-none);
   }
 
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:content_counter\(chaeditor-section\)
+    h2:not(details *):not([data-footnotes] *)::before {
+    content: counter(chaeditor-section);
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:d_inline-flex
+    h2:not(details *):not([data-footnotes] *)::before {
+    display: inline-flex;
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:ai_center
+    h2:not(details *):not([data-footnotes] *)::before {
+    align-items: center;
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:jc_center
+    h2:not(details *):not([data-footnotes] *)::before {
+    justify-content: center;
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:c_\[color-mix\(in_srgb\,_var\(--colors-primary\)_70\%\,_var\(--colors-text\)\)\]
+    h2:not(details *):not([data-footnotes] *)::before {
+    color: color-mix(in srgb, var(--colors-primary) 70%, var(--colors-text));
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:fs_\[0\.7em\]
+    h2:not(details *):not([data-footnotes] *)::before {
+    font-size: 0.7em;
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:ls_\[0\]
+    h2:not(details *):not([data-footnotes] *)::before {
+    letter-spacing: 0;
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:va_\[0\.12em\]
+    h2:not(details *):not([data-footnotes] *)::before {
+    vertical-align: 0.12em;
+  }
+
   .\[\&\&\]\:focusVisible\:bx-sh_\[inset_2px_0_0_var\(--colors-primary\)\].\[\&\&\]\:focusVisible\:bx-sh_\[inset_2px_0_0_var\(--colors-primary\)\]:is(
       :focus-visible,
       [data-focus-visible]
     ) {
     box-shadow: inset 2px 0 0 var(--colors-primary);
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:min-w_\[1\.6em\]
+    h2:not(details *):not([data-footnotes] *)::before {
+    min-width: 1.6em;
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:h_\[1\.6em\]
+    h2:not(details *):not([data-footnotes] *)::before {
+    height: 1.6em;
+  }
+
+  .\[\&_h2\:not\(details_\*\)\:not\(\[data-footnotes\]_\*\)\]\:before\:mr_\[0\.5em\]
+    h2:not(details *):not([data-footnotes] *)::before {
+    margin-right: 0.5em;
   }
 
   @media screen and (min-width: 30rem) {

@@ -11,8 +11,8 @@ vi.mock('@/shared/lib/storage/attachment-download-path', () => ({
 /**
  * Collects the server component result into an HTML string.
  */
-const renderServerHtml = async (markdown: string) => {
-  const element = await MarkdownRenderer({ markdown });
+const renderServerHtml = async (markdown: string, numberedHeadings?: boolean) => {
+  const element = await MarkdownRenderer({ markdown, numberedHeadings });
   const stream = await renderToReadableStream(element);
 
   return new Response(stream).text();
@@ -21,8 +21,8 @@ const renderServerHtml = async (markdown: string) => {
 /**
  * Parses the server-rendered result into a DOM document.
  */
-const renderServerDocument = async (markdown: string) => {
-  const html = await renderServerHtml(markdown);
+const renderServerDocument = async (markdown: string, numberedHeadings?: boolean) => {
+  const html = await renderServerHtml(markdown, numberedHeadings);
 
   return new DOMParser().parseFromString(html, 'text/html');
 };
@@ -622,5 +622,21 @@ describe('MarkdownRenderer', () => {
     const summaryLabel = document.querySelector('summary');
 
     expect(summaryLabel?.textContent).toContain('Untitled toggle');
+  });
+
+  it('Under #md-mark:, MarkdownRenderer must render the text as a mark element', async () => {
+    const document = await renderServerDocument('Before [the **key** point](#md-mark:) after');
+
+    expect(document.querySelector('mark')?.textContent).toBe('the key point');
+    expect(document.querySelector('a')).toBeNull();
+  });
+
+  it('Under numberedHeadings, only the class must change and heading text must stay the same', async () => {
+    const plain = (await renderServerDocument('## One')).body.firstElementChild;
+    const numbered = (await renderServerDocument('## One', true)).body.firstElementChild;
+
+    expect(numbered?.className).not.toBe(plain?.className);
+    expect(numbered?.className).toContain('chaeditor-section');
+    expect(numbered?.textContent).toBe('One');
   });
 });

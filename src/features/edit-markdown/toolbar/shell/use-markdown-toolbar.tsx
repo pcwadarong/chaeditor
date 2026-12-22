@@ -29,6 +29,7 @@ import {
   useAttachmentHandler,
   useBackgroundColorHandler,
   useImageHandler,
+  useKeySentenceHandler,
   useLinkHandler,
   useMarkdownToolbarEditingHelpers,
   useMathHandler,
@@ -91,6 +92,7 @@ export const useMarkdownToolbar = ({
   const handleTextColorApply = useTextColorHandler({
     applyWrap,
   });
+  const handleKeySentenceApply = useKeySentenceHandler({ applyWrap });
   const handleBackgroundColorApply = useBackgroundColorHandler({
     applyWrap,
   });
@@ -156,6 +158,7 @@ export const useMarkdownToolbar = ({
       createHighlightItems({
         handleAlignApply,
         handleBackgroundColorApply,
+        handleKeySentenceApply,
         handleTextColorApply,
         labels: toolbarLabels,
         popoverTriggerClassName,
@@ -164,6 +167,7 @@ export const useMarkdownToolbar = ({
     [
       handleAlignApply,
       handleBackgroundColorApply,
+      handleKeySentenceApply,
       handleTextColorApply,
       popoverTriggerClassName,
       toolbarLabels,

@@ -34,6 +34,7 @@ import {
   markdownHorizontalRuleClass,
   markdownImageClass,
   markdownInlineCodeClass,
+  markdownKeySentenceClass,
   markdownLinkClass,
   markdownListItemClass,
   markdownOrderedListClass,
@@ -267,6 +268,10 @@ export const createMarkdownComponents = ({
 
       if (inlineDirective?.type === 'spoiler') {
         return <MarkdownSpoilerButton>{children}</MarkdownSpoilerButton>;
+      }
+
+      if (inlineDirective?.type === 'mark') {
+        return <mark className={markdownKeySentenceClass}>{children}</mark>;
       }
 
       if (inlineDirective?.type === 'underline') {

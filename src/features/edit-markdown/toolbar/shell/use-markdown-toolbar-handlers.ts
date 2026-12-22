@@ -277,6 +277,18 @@ export const useBackgroundColorHandler = ({
   );
 
 /**
+ * Applies the theme-aware key sentence highlight from the toolbar.
+ */
+export const useKeySentenceHandler = ({ applyWrap }: Pick<ToolbarEditingHelpers, 'applyWrap'>) =>
+  React.useCallback(
+    (closePopover?: ClosePopover) => {
+      applyWrap('[', '](#md-mark:)', 'Key sentence');
+      closePopover?.({ restoreFocus: false });
+    },
+    [applyWrap],
+  );
+
+/**
  * Applies embed markdown from the toolbar. YouTube URLs pasted into the embed modal
  * keep the `<Video>` syntax so every YouTube post uses one form.
  */

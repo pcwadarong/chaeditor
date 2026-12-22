@@ -15,8 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Toolbar **Embed** modal (`site-embed` preset key) that turns a pasted
   CodePen, Figma, Behance, or YouTube URL into embed markdown. YouTube URLs are
   saved as `<Video provider="youtube">`.
+- `[text](#md-mark:)` key sentence highlight that follows the theme, with a
+  **Key sentence** option in the toolbar's background color popover.
+- `numberedHeadings` prop on `MarkdownRenderer` and `MarkdownEditor` that puts a
+  number badge before each `h2`. Headings inside toggles are not numbered.
 - `figmaEmbedHost` renderer adapter for Figma's required `embed-host`
   parameter (default `chaeditor`).
+
+### Changed
+
+- Table body rows alternate between two background tints.
 
 ### Fixed
 
