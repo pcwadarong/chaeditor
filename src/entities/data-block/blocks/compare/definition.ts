@@ -98,15 +98,15 @@ export const compareDefinition: DataBlockDefinition<CompareBlock> = {
   language: 'compare',
   question: 'How do two or three step-by-step paths differ?',
   guide: `\`\`\`compare
-title: Who holds the money, and who pays out
-## Individual seller
-1. Wallet payment | Held in escrow
-2. Purchase confirmed | 48 hours after delivery
-3. Payout | To the seller's bank account
-## Business seller
-1. Card payment | Held by the payment provider
-2. Purchase confirmed | 48 hours after delivery
-3. Payout | Provider pays the business account
+title: The same beans take 3 minutes or 12 hours
+## Pour-over
+1. Grind the beans | Medium
+2. Pour the water | Hot, for 3 minutes
+3. Drink | Right away
+## Cold brew
+1. Grind the beans | Coarse
+2. Soak them | 12 hours in the fridge
+3. Drink | Over ice, within a week
 \`\`\`
 
 - \`## Name\` starts a column. Write 2 or 3 columns with 1 to 6 items each. Items follow the \`steps\` format and restart from 1 in each column.

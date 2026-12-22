@@ -20,7 +20,7 @@ const MIN_ITEMS = 2;
 const MAX_ITEMS = 4;
 const MAX_VALUE_LENGTH = 12;
 const MAX_TEXT_LENGTH = 40;
-// A colon with a space ends the label, so "09:00 orders: 12" and "Opens: 9:30" both keep theirs.
+// A colon with a space ends the label, so "09:00 buses: 12" and "Opens: 9:30" both keep theirs.
 const itemPattern = /^(.+?):(?:\s+|(?!.*:\s))(\S.*)$/;
 
 /**
@@ -68,10 +68,10 @@ export const statsDefinition: DataBlockDefinition<StatsBlock> = {
   language: 'stats',
   question: 'What were the few results that matter most?',
   guide: `\`\`\`stats
-title: Results after two weeks
-! First screen: 1.3s | was 4.1s
-Conversion: 4.2% | was 3.0%
-Tickets: 860 | was 1,240
+title: One month of running
+! Longest run: 8.2 km | was 5.0 km
+Pace per km: 5:40 | was 6:30
+Days out: 14 | was 9
 \`\`\`
 
 - Each line is \`label: value | description\`, 2 to 4 lines. The value keeps its unit and can be up to 12 characters. The label and the description can be up to 40.

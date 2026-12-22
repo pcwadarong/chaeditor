@@ -98,10 +98,10 @@ Write a fenced block with one item per line and `chaeditor` draws it as a diagra
 
 ````md
 ```sequence
-actors: Customer, Order server, Payment provider
-Customer -> Order server: Place order
-! Order server -> Payment provider: Reserve amount
-Payment provider --> Order server: Reservation id
+actors: Me, My library, Next town library
+Me -> My library: Ask for a book
+! My library -> Next town library: Ask to borrow it
+Next town library --> My library: Book arrives
 ```
 ````
 

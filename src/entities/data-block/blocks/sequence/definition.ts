@@ -161,14 +161,14 @@ export const sequenceDefinition: DataBlockDefinition<SequenceBlock> = {
   language: 'sequence',
   question: 'Who sends what to whom?',
   guide: `\`\`\`sequence
-title: The order server checks stock and reserves payment
-actors: Customer, Order server, Payment provider
-Customer -> Order server: Place order with saved card
-Order server: Re-check stock and price
-Order server -> Payment provider: Reserve amount
-Payment provider --> Order server: Reservation id
-! Order server: Save order only if reservation succeeded
-Order server --> Customer: Order confirmed or card error
+title: A book my library lacks comes from the next town
+actors: Me, My library, Next town library
+Me -> My library: Ask for a book with my card
+My library: Check the shelves and the return box
+My library -> Next town library: Ask to borrow it
+Next town library --> My library: Arrival date
+! My library: Save my request only if a date came back
+My library --> Me: Pickup date or a note that it is not available
 \`\`\`
 
 - \`A -> B: label\` is a request. \`A --> B: label\` is a response. No other arrow works.

@@ -56,7 +56,7 @@ export const flowDefinition: DataBlockDefinition<FlowBlock> = {
   language: 'flow',
   question: 'What are the stage names, in order?',
   guide: `\`\`\`flow
-Browse -> Move in -> Live -> Move out -> Browse again
+Seed -> Sprout -> Flower -> Fruit -> Seed again
 \`\`\`
 
 - One line, 2 to 7 stages joined by \` -> \`. Use \`steps\` when a stage needs a description.`,

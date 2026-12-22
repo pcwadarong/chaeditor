@@ -61,12 +61,12 @@ export const stepsDefinition: DataBlockDefinition<StepsBlock> = {
   language: 'steps',
   question: 'What happens in which order, and why at each stage?',
   guide: `\`\`\`steps
-title: The policy doc drives every decision
-1. Policy doc | Keep rules and policies in one place
-2. System | Rules, agents, and bots read the doc and decide
-3. Results | Collect repeated decisions and user feedback
-! 4. Update | People review only new cases and edit the doc
-loop: An edited rule applies from the next decision on
+title: The soil tells you when to water
+1. Touch the soil | Check if it is dry one knuckle deep
+2. Water it | Pour until water comes out below
+3. Give it air | Let the surface dry by the window
+! 4. Write it down | Note how many days the soil took to dry
+loop: The noted days tell you when to touch the soil again
 \`\`\`
 
 - Each line is \`N. Title | description\`. The description is optional. Number from 1 without gaps, 2 to 6 steps.

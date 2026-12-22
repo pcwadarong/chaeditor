@@ -3,111 +3,111 @@
  */
 export const dataBlocksMarkdown = `## 누가 무엇을 보내나
 
-주문 서버가 재고와 결제를 함께 확인해요. [예약에 실패하면 주문도 저장하지 않아요.](#md-mark:) 그래서 결제만 되고 주문이 없는 상태가 생기지 않아요.
+동네 도서관에 없는 책은 옆 동네에서 빌려 와요. [책이 도착한 뒤에 찾으러 가면 돼요.](#md-mark:) 그래서 도서관까지 갔다가 빈손으로 돌아올 일이 없어요.
 
 \`\`\`sequence
-title: 주문 서버가 재고를 확인하고 결제를 예약하는 순서
-actors: 구매자, 주문 서버, 결제사
-구매자 -> 주문 서버: 저장된 카드로 주문하기
-주문 서버: 재고와 가격을 다시 확인
-주문 서버: 쿠폰 유효 기간 확인
-주문 서버 -> 결제사: 결제 금액 예약
-결제사 --> 주문 서버: 예약 번호
-! 주문 서버: 예약에 성공했을 때만 주문 저장
-주문 서버 --> 구매자: 주문 완료 또는 카드 오류 안내
+title: 동네에 없는 책을 옆 동네 도서관에서 빌려 오는 순서
+actors: 나, 동네 도서관, 옆 동네 도서관
+나 -> 동네 도서관: 읽고 싶은 책 신청하기
+동네 도서관: 책장과 반납함을 다시 확인
+동네 도서관: 먼저 기다리는 사람 확인
+동네 도서관 -> 옆 동네 도서관: 책 보내 달라고 부탁
+옆 동네 도서관 --> 동네 도서관: 책 도착
+! 동네 도서관: 책이 도착했을 때만 자리에 맡아 두기
+동네 도서관 --> 나: 찾으러 올 날짜 또는 빌릴 수 없다는 안내
 \`\`\`
 
 \`\`\`sequence
 title: Five actors, and an arrow that crosses other lifelines
-actors: Browser, Gateway, Auth, Orders, Ledger
-Browser -> Gateway: POST /orders
-Gateway -> Auth: Verify session: is it still valid?
-Auth --> Gateway: User id
-! Gateway -> Ledger: Reserve amount -> before the order exists
-Ledger --> Browser: Receipt
-Orders: Create the order
+actors: Me, Friend, Baker, Host, Florist
+Me -> Friend: Plan the party
+Friend -> Baker: Ask about the cake: is it free of nuts?
+Baker --> Friend: Pickup time
+! Friend -> Florist: Ask for tulips -> before the shop closes
+Florist --> Me: Photo
+Host: Set the table
 \`\`\`
 
 ## 어떤 순서로 진행되나
 
 \`\`\`steps
-title: 정책 문서 하나가 모든 판단의 기준이 돼요
-1. 정책 문서 | 규칙과 정책을 한곳에 모아요
-2. 시스템 | 규칙, 에이전트, 봇이 문서를 읽고 판단해요
-3. 결과 | 반복되는 판단과 사용자 의견을 모아요
-! 4. 업데이트 | 사람은 새로운 사례만 검토하고 문서를 고쳐요
-loop: 고친 규칙은 다음 판단부터 바로 적용돼요
+title: 물 줄 때는 흙을 만져 보면 알 수 있어요
+1. 흙 만져 보기 | 손가락 한 마디까지 말랐는지 봐요
+2. 물 주기 | 화분 아래로 물이 나올 때까지 천천히 줘요
+3. 바람 쐬기 | 창가에 두고 겉흙을 말려요
+! 4. 적어 두기 | 흙이 다시 마를 때까지 며칠 걸렸는지 적어요
+loop: 적어 둔 날짜에 맞춰 다시 흙을 만져 봐요
 \`\`\`
 
 \`\`\`steps
-1. Draft
-2. Internal review | Two people read it
-3. Legal
-4. Translation | Korean and Japanese
-5. Publish
-6. Measure | Compare with last month
+1. Mix
+2. First rise | Two hours in a warm spot
+3. Shape
+4. Second rise | Covered with a cloth
+5. Bake
+6. Taste | Compare with the last loaf
 \`\`\`
 
 \`\`\`flow
-둘러보기 -> 입주하기 -> 거주하기 -> 퇴거하기 -> 다시 둘러보기
+씨앗 심기 -> 싹 틔우기 -> 꽃 피우기 -> 열매 따기 -> 다시 씨앗 심기
 \`\`\`
 
 ## 두 경로는 어떻게 다른가
 
 \`\`\`compare
-title: 돈을 누가 보관하고 누가 정산하나
-## 개인 판매자
-1. 지갑 결제 | 에스크로에 보관
-2. 구매 확정 | 배송 완료 48시간 뒤
-! 3. 정산 | 판매자 계좌로 입금
-## 사업자 판매자
-1. 카드 결제 | 결제사가 보관
-2. 구매 확정 | 배송 완료 48시간 뒤
-3. 정산 | 결제사가 사업자 계좌로 입금
-4. 세금계산서 | 다음 달 10일까지 발행
+title: 같은 원두도 우리는 시간이 달라요
+## 핸드드립
+1. 원두 갈기 | 중간 굵기로
+2. 물 붓기 | 뜨거운 물로 3분
+! 3. 마시기 | 식기 전에 바로
+## 콜드브루
+1. 원두 갈기 | 굵게
+2. 물에 담그기 | 냉장고에서 12시간
+3. 거르기 | 종이 필터로 천천히
+4. 마시기 | 얼음을 넣고 일주일 안에
 \`\`\`
 
-| 항목 | 개인 | 사업자 |
+| 항목 | 핸드드립 | 콜드브루 |
 | --- | --- | --- |
-| 보관 | 에스크로 | 결제사 |
-| 확정 | 48시간 | 48시간 |
-| 수수료 | 3.3% | 2.9% |
-| 정산일 | 다음 날 | 매주 수요일 |
+| 원두 | 20g | 60g |
+| 물 | 300ml | 600ml |
+| 굵기 | 중간 | 굵게 |
+| 보관 | 바로 마시기 | 냉장고에서 일주일 |
 
 ## 결과부터 볼게요
 
 \`\`\`stats
-title: 2주 뒤 결과
-! 첫 화면: 1.3초 | 전에는 4.1초
-전환율: 4.2% | 전에는 3.0%
-문의: 860건 | 전에는 1,240건
+title: 한 달 동안 달린 결과
+! 가장 긴 거리: 8.2km | 지난달 5.0km
+1km 기록: 5분 40초 | 지난달 6분 30초
+달린 날: 14일 | 지난달 9일
 \`\`\`
 
 \`\`\`share
-title: 방문의 절반 가까이가 검색에서 시작해요
+title: 쉬는 날의 절반 가까이는 잠을 자요
 unit: %
-! 검색: 46
-추천: 28
-공유 링크: 17
+! 잠: 46
+산책: 28
+요리: 17
 기타: 9
 \`\`\`
 
 \`\`\`share
-title: Where orders came from
+title: What I read this month
 layout: bar
-unit: orders
+unit: pages
 note: Oct 1 to 31
-App: 1,240
-Web: 860
-Partners: 415
-Phone: 212
-Mail: 96
+Novels: 1,240
+Essays: 860
+Comics: 415
+Poems: 212
+Magazines: 96
 \`\`\`
 
 \`\`\`bars
-title: 월별 주문 수
+title: 월별 읽은 쪽수
 layout: column
-unit: 건
+unit: 쪽
 5월: 820
 6월: 910
 7월: 1,040
@@ -134,28 +134,28 @@ Dec: 2,610
 \`\`\`
 
 \`\`\`bars
-title: 분기마다 작년보다 더 팔았어요
+title: 계절마다 작년보다 더 많이 걸었어요
 series: 작년, ! 올해
-1분기: 42 | 58
-2분기: 51 | 64
-3분기: 48 | 79
-4분기: 60 | 92
+봄: 42 | 58
+여름: 51 | 64
+가을: 48 | 79
+겨울: 60 | 92
 \`\`\`
 
 \`\`\`bars
-title: Reply time by team
-series: Phone, Chat, Mail
+title: How long it takes to get there
+series: Bus, Bike, Walk
 unit: min
 layout: row
-Payments: 12 | 8 | 45
-Delivery: 9 | 6 | 38
-Accounts: 14 | - | 52
+Library: 12 | 8 | 45
+Market: 9 | 6 | 38
+Beach: 14 | - | 52
 \`\`\`
 
 \`\`\`bars
-title: 앱 주문이 전체를 끌어올렸어요
+title: 토마토 덕분에 텃밭 수확이 늘었어요
 layout: stacked
-series: 앱, 웹, 제휴
+series: 토마토, 오이, 고추
 7월: 40 | 22 | 10
 8월: 44 | 25 | 14
 9월: 51 | 26 | 19
@@ -165,17 +165,17 @@ series: 앱, 웹, 제휴
 \`\`\`bars
 title: Five parts with the rest in gray
 layout: stacked
-series: App, Web, Partners, Phone, Other
-unit: orders
-Payments and refunds: 1,200 | 640 | 310 | 90 | 40
-Delivery: 980 | 710 | 260 | 120 | 25
-Accounts: 430 | 220 | 180 | 60 | 0
+series: Morning, Noon, Evening, Night, Other
+unit: steps
+Weekends and holidays: 1,200 | 640 | 310 | 90 | 40
+Weekdays: 980 | 710 | 260 | 120 | 25
+Rainy days: 430 | 220 | 180 | 60 | 0
 \`\`\`
 
 \`\`\`trend
-title: 새 화면이 7월부터 앞서요
+title: 아침 자유투 성공률이 7월부터 앞서요
 unit: %
-series: ! 새 화면, 기존 화면
+series: ! 아침 연습, 저녁 연습
 5월: 31 | 32
 6월: 33 | 31
 7월: 38 | 33
@@ -187,7 +187,7 @@ series: ! 새 화면, 기존 화면
 \`\`\`trend
 title: Three lines keep their own colors
 unit: %
-series: Search, Recommendations, Shared
+series: Free throws, Long jump shots, Layups
 May: 30 | 41 | 22
 Jun: 34 | 38 | 29
 Jul: 33 | 43 | 27
@@ -198,8 +198,8 @@ Oct: 56 | 45 | 44
 
 \`\`\`trend
 title: 선이 다섯 개면 하나만 색을 써요
-unit: %
-series: ! 검색, 추천, 공유, 광고, 메일
+unit: 권
+series: ! 소설, 에세이, 만화, 시집, 잡지
 5월: 30 | 41 | 22 | 35 | 26
 6월: 34 | 38 | 29 | 31 | 24
 7월: 33 | 43 | 27 | 36 | 20
@@ -211,9 +211,9 @@ series: ! 검색, 추천, 공유, 광고, 메일
 ## 숫자는 어떻게 변했나
 
 \`\`\`bars
-title: 하루 주문 수
-unit: 건
-note: 10월 28일은 오전 9시까지만 집계했어요
+title: 하루 걸음 수
+unit: 보
+note: 10월 28일은 오전 9시까지만 셌어요
 10월 24일: 1,043
 10월 25일: -
 ! 10월 26일: 1,252
@@ -222,7 +222,7 @@ note: 10월 28일은 오전 9시까지만 집계했어요
 \`\`\`
 
 \`\`\`trend
-title: Reply rate
+title: Free throws made
 unit: %
 Oct 21: 58
 Oct 22: 61.5
@@ -234,8 +234,8 @@ Oct 26: 64
 \`\`\`
 
 \`\`\`trend
-title: 구독자가 8월에 가장 많이 줄었다가 다시 늘었어요
-unit: 명
+title: 읽은 쪽수가 8월에 가장 많이 줄었다가 다시 늘었어요
+unit: 쪽
 5월: 420
 6월: 130
 7월: -60
@@ -245,7 +245,7 @@ unit: 명
 \`\`\`
 
 \`\`\`trend
-title: Daily signups over 20 days
+title: Birds counted over 20 days
 Oct 1: 120
 Oct 2: 132
 Oct 3: 101
@@ -272,63 +272,63 @@ Oct 20: 340
 
 \`\`\`steps
 color: red
-1. 접수 | color: red
-! 2. 확인 | 강조한 단계
-3. 완료
+1. 씨앗 | color: red
+! 2. 새싹 | 강조한 단계
+3. 열매
 \`\`\`
 
 \`\`\`steps
 color: orange
-1. 접수 | color: orange
-! 2. 확인 | 강조한 단계
-3. 완료
+1. 씨앗 | color: orange
+! 2. 새싹 | 강조한 단계
+3. 열매
 \`\`\`
 
 \`\`\`steps
 color: yellow
-1. 접수 | color: yellow
-! 2. 확인 | 강조한 단계
-3. 완료
+1. 씨앗 | color: yellow
+! 2. 새싹 | 강조한 단계
+3. 열매
 \`\`\`
 
 \`\`\`steps
 color: green
-1. 접수 | color: green
-! 2. 확인 | 강조한 단계
-3. 완료
+1. 씨앗 | color: green
+! 2. 새싹 | 강조한 단계
+3. 열매
 \`\`\`
 
 \`\`\`steps
 color: blue
-1. 접수 | color: blue
-! 2. 확인 | 강조한 단계
-3. 완료
+1. 씨앗 | color: blue
+! 2. 새싹 | 강조한 단계
+3. 열매
 \`\`\`
 
 \`\`\`steps
 color: purple
-1. 접수 | color: purple
-! 2. 확인 | 강조한 단계
-3. 완료
+1. 씨앗 | color: purple
+! 2. 새싹 | 강조한 단계
+3. 열매
 \`\`\`
 
 \`\`\`steps
 color: gray
-1. 접수 | color: gray
-! 2. 확인 | 강조한 단계
-3. 완료
+1. 씨앗 | color: gray
+! 2. 새싹 | 강조한 단계
+3. 열매
 \`\`\`
 
 \`\`\`sequence
 color: purple
-구매자 -> 주문 서버: 주문하기
-! 주문 서버: 재고 확인
-주문 서버 --> 구매자: 완료
+나 -> 도서관: 책 신청하기
+! 도서관: 책장 확인
+도서관 --> 나: 도착
 \`\`\`
 
 \`\`\`flow
 color: green
-신청 -> 심사 -> 승인
+반죽 -> 발효 -> 굽기
 \`\`\`
 
 \`\`\`bars
@@ -341,7 +341,7 @@ color: orange
 ## A block with a mistake
 
 \`\`\`steps
-1. Collect requests
-3. Pick one | Step 2 is missing
+1. Mix the dough
+3. Bake it | Step 2 is missing
 \`\`\`
 `;
