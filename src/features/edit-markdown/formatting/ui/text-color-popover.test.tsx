@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
-import { TextColorPopover } from '@/features/edit-markdown/formatting';
+import { TextBackgroundColorPopover, TextColorPopover } from '@/features/edit-markdown/formatting';
 
 type PopoverMockProps = {
   children: React.ReactNode | ((args: { closePopover: () => void }) => React.ReactNode);
@@ -41,5 +41,26 @@ describe('TextColorPopover', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /custom$/ })[0] as HTMLButtonElement);
 
     expect(onApply).toHaveBeenCalled();
+  });
+});
+
+describe('TextBackgroundColorPopover', () => {
+  it('Under a key sentence handler, the popover must offer the option and call only that handler', () => {
+    const onApply = vi.fn();
+    const onApplyKeySentence = vi.fn();
+
+    render(
+      <TextBackgroundColorPopover onApply={onApply} onApplyKeySentence={onApplyKeySentence} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Key sentence' }));
+
+    expect(onApplyKeySentence).toHaveBeenCalledOnce();
+    expect(onApply).not.toHaveBeenCalled();
+  });
+
+  it('Under a host without a key sentence handler, the popover must hide the option', () => {
+    render(<TextBackgroundColorPopover onApply={vi.fn()} />);
+
+    expect(screen.queryByRole('button', { name: 'Key sentence' })).toBeNull();
   });
 });

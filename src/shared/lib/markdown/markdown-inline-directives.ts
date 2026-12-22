@@ -13,6 +13,9 @@ type MarkdownInlineDirective =
       type: 'style';
     }
   | {
+      type: 'mark';
+    }
+  | {
       formula: string;
       type: 'math';
     }
@@ -54,6 +57,10 @@ export const parseMarkdownInlineDirective = (href?: string): MarkdownInlineDirec
       color,
       type: 'style',
     };
+  }
+
+  if (href === '#md-mark:') {
+    return { type: 'mark' };
   }
 
   if (href === '#md-spoiler:') {

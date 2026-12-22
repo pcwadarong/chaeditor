@@ -1,0 +1,284 @@
+import { bundledLanguages, bundledLanguagesAlias } from 'shiki';
+
+import {
+  DATA_BLOCK_LANGUAGES,
+  isDataBlockLanguage,
+  parseDataBlock,
+} from '@/entities/editor-core/model/data-blocks';
+import { DATA_BLOCK_SYNTAX_GUIDE } from '@/entities/editor-core/model/data-blocks/syntax-guide';
+import type { DataBlockLanguage } from '@/entities/editor-core/model/data-blocks/types';
+import { validateDataBlocks } from '@/entities/editor-core/model/data-blocks/validate-data-blocks';
+
+const lines = (...values: string[]) => values.join('\n');
+
+/**
+ * Returns the parsed block, or fails with the parse errors.
+ */
+const parseOk = (language: DataBlockLanguage, ...body: string[]) => {
+  const result = parseDataBlock(language, lines(...body));
+
+  if (!result.ok) throw new Error(JSON.stringify(result.errors));
+
+  return result.block;
+};
+
+/**
+ * Returns `line: message` strings, or an empty list when the block parsed.
+ */
+const parseErrors = (language: DataBlockLanguage, ...body: string[]) => {
+  const result = parseDataBlock(language, lines(...body));
+
+  return result.ok ? [] : result.errors.map(({ line, message }) => `${line}: ${message}`);
+};
+
+describe('data block languages', () => {
+  it('Under the installed Shiki version, no data block tag must be a highlighted language', () => {
+    const highlighted = [...Object.keys(bundledLanguages), ...Object.keys(bundledLanguagesAlias)];
+
+    expect(DATA_BLOCK_LANGUAGES.filter(language => highlighted.includes(language))).toEqual([]);
+  });
+
+  it('Under inherited object keys, isDataBlockLanguage must return false', () => {
+    expect(isDataBlockLanguage('sequence')).toBe(true);
+    expect(isDataBlockLanguage('constructor')).toBe(false);
+    expect(isDataBlockLanguage('ts')).toBe(false);
+  });
+});
+
+describe('shared grammar', () => {
+  it('Under comments, blank lines, and CRLF, the parser must skip them and keep line numbers', () => {
+    expect(parseOk('steps', '%% draft', '', '1. A\r', '2. B')).toMatchObject({
+      items: [{ title: 'A' }, { title: 'B' }],
+    });
+    expect(parseErrors('steps', '%% draft', '', '1. A', 'oops')[0]).toMatch(/^4: expected "2\. /);
+  });
+
+  it('Under a header after the first content line, the parser must treat it as content', () => {
+    expect(parseOk('sequence', 'A -> title: x', 'title: y')).toMatchObject({
+      steps: [{ to: 'title' }, { actor: 'title', lines: [{ text: 'y' }] }],
+      title: undefined,
+    });
+    expect(parseErrors('steps', '1. A', '2. B', 'title: late')).toEqual([
+      '3: "title:" must come before the first content line',
+    ]);
+  });
+
+  it.each([
+    [['title: A', 'title: B', '1. A', '2. B'], '2: "title:" is written twice'],
+    [['title:', '1. A', '2. B'], '1: "title:" needs a value'],
+    [['! 1. A', '! 2. B'], '2: only one line can start with "!", line 1 already does'],
+    [['%% nothing'], '1: the block has no content'],
+    [['1. A', `2. ${'가'.repeat(121)}`], '2: text is 121 characters long, the limit is 120'],
+  ])('Under %j, the parser must report %s', (body, message) => {
+    expect(parseErrors('steps', ...body)).toEqual([message]);
+  });
+
+  it('Under a color header, every block type must accept a preset name and reject others', () => {
+    expect(parseOk('steps', 'color: Green', '1. A', '2. B')).toMatchObject({ color: 'green' });
+    expect(parseOk('flow', 'color: red', 'A -> B')).toMatchObject({ color: 'red' });
+    expect(parseErrors('sequence', 'color: pink', 'A -> B: x')).toEqual([
+      '1: unknown color "pink", use red, orange, yellow, green, blue, purple, gray',
+    ]);
+  });
+
+  it('Under more than 40 content lines, the parser must point at the first extra line', () => {
+    const body = Array.from({ length: 41 }, (_, index) => `A -> B: ${index}`);
+
+    expect(parseErrors('sequence', ...body)).toEqual(['41: 41 content lines, the limit is 40']);
+    expect(parseErrors('sequence', ...body.slice(1))).toEqual([]);
+  });
+});
+
+describe('sequence', () => {
+  it('Under labels with ":" and "->", the parser must keep them in the label', () => {
+    expect(
+      parseOk(
+        'sequence',
+        '구매자 -> 서버: 상태: 대기 -> 완료',
+        '서버: 09:00 -> 10:00 확인',
+        '서버 --> 구매자: 끝',
+      ),
+    ).toEqual({
+      actors: ['구매자', '서버'],
+      steps: [
+        {
+          from: '구매자',
+          isFocus: false,
+          isResponse: false,
+          label: '상태: 대기 -> 완료',
+          to: '서버',
+          type: 'message',
+        },
+        {
+          actor: '서버',
+          lines: [{ isFocus: false, text: '09:00 -> 10:00 확인' }],
+          type: 'note',
+        },
+        {
+          from: '서버',
+          isFocus: false,
+          isResponse: true,
+          label: '끝',
+          to: '구매자',
+          type: 'message',
+        },
+      ],
+      title: undefined,
+      type: 'sequence',
+    });
+  });
+
+  it('Under consecutive notes on one actor, the parser must merge them and keep the focus line', () => {
+    expect(parseOk('sequence', 'A -> B: x', 'B: one', '! B: two', 'A: three')).toMatchObject({
+      steps: [
+        { type: 'message' },
+        {
+          actor: 'B',
+          lines: [
+            { isFocus: false, text: 'one' },
+            { isFocus: true, text: 'two' },
+          ],
+        },
+        { actor: 'A' },
+      ],
+    });
+  });
+
+  it('Under an actors header, the parser must use its order for the columns', () => {
+    expect(parseOk('sequence', 'actors: C, A, B', 'A -> B: x', 'C: y')).toMatchObject({
+      actors: ['C', 'A', 'B'],
+    });
+  });
+
+  it.each([
+    [['actors: A, B', 'A -> C: x', 'B: y'], '2: "C" is not listed in "actors:"'],
+    [['actors: A, B, C', 'A -> B: x'], '1: actor "C" is listed but never used'],
+    [['actors: A, B, A', 'A -> B: x'], '1: actor "A" is listed twice'],
+    [['A -> B: x', 'A -> A: retry'], '2: "A" sends to itself, write a note instead: "A: retry"'],
+    [
+      ['titel: Orders', 'A -> B: x'],
+      '1: "titel" never sends or receives a message, add it to "actors:" if this is intended',
+    ],
+    [['A -> B: x', 'A ->> B: y'], '2: expected "A -> B: label", "A --> B: label", or "A: note"'],
+    [['A -> B: x', 'A -> B'], '2: expected "A -> B: label", "A --> B: label", or "A: note"'],
+    [
+      ['A -> B: 1', 'B -> C: 2', 'C -> D: 3', 'D -> E: 4', 'E -> F: 5'],
+      '1: 6 actors, a sequence needs 2 to 5',
+    ],
+  ])('Under %j, the parser must report %s', (body, message) => {
+    expect(parseErrors('sequence', ...body)).toEqual([message]);
+  });
+});
+
+describe('steps, flow, and compare', () => {
+  it('Under a loop header before or after the items, the parser must accept both', () => {
+    const items = ['1. A | first | still first', '! 2. B'];
+    const expected = {
+      items: [
+        { description: 'first | still first', isFocus: false, title: 'A' },
+        { description: undefined, isFocus: true, title: 'B' },
+      ],
+      loop: 'again',
+    };
+
+    expect(parseOk('steps', ...items, 'loop: again')).toMatchObject(expected);
+    expect(parseOk('steps', 'loop: again', ...items)).toMatchObject(expected);
+  });
+
+  it('Under a flow line, the parser must split it into stages', () => {
+    expect(parseOk('flow', 'title: 이용 흐름', '둘러보기 -> 입주 -> 퇴거')).toEqual({
+      stages: ['둘러보기', '입주', '퇴거'],
+      title: '이용 흐름',
+      type: 'flow',
+    });
+  });
+
+  it('Under columns of different lengths, the parser must keep each column', () => {
+    expect(
+      parseOk('compare', '## 개인', '1. 결제', '2. 정산', '## 사업자', '1. 결제'),
+    ).toMatchObject({
+      columns: [
+        { items: [{ title: '결제' }, { title: '정산' }], name: '개인' },
+        { items: [{ title: '결제' }], name: '사업자' },
+      ],
+    });
+  });
+
+  it.each<[DataBlockLanguage, string[], string]>([
+    ['steps', ['1. A', '3. B'], '2: expected number 2, found 3'],
+    ['steps', ['1. A'], '1: 1 steps, a steps block needs 2 to 6'],
+    ['steps', ['1. A', '2. | text'], '2: the title before "|" is empty'],
+    ['flow', ['A -> B', 'C -> D'], '2: write all stages on one line'],
+    ['flow', ['A -> -> B'], '1: expected "Stage -> Stage -> Stage"'],
+    ['flow', ['A'], '1: 1 stages, a flow needs 2 to 7'],
+    ['flow', ['! A -> B'], '1: a flow cannot highlight a stage, remove "!"'],
+    ['compare', ['## A', '1. x'], '1: 1 columns, a compare block needs 2 or 3'],
+    ['compare', ['## A', '1. x', '## B'], '3: column "B" has 0 items, it needs 1 to 6'],
+    [
+      'compare',
+      ['1. x', '## A', '1. x', '## B', '1. y'],
+      '1: expected "## Column name" before the first item',
+    ],
+  ])('Under a %s block %j, the parser must report %s', (language, body, message) => {
+    expect(parseErrors(language, ...body)).toEqual([message]);
+  });
+});
+
+describe('validateDataBlocks', () => {
+  it('Under broken blocks, validateDataBlocks must report lines of the whole document', () => {
+    const markdown = lines(
+      '# Title',
+      '```steps',
+      '1. A',
+      '3. B',
+      '```',
+      ':::toggle More',
+      '```flow',
+      'A -> B',
+      '```',
+      '~~~flow',
+      'A -> -> B',
+      '~~~',
+      ':::',
+    );
+
+    expect(validateDataBlocks(markdown).map(({ language, line }) => `${language}:${line}`)).toEqual(
+      ['steps:4', 'flow:11'],
+    );
+  });
+
+  it.each([
+    ['a quote', ['> ```steps', '> 1. A', '> 3. B', '> ```'], [3]],
+    ['a list item', ['- ```steps', '  1. A', '  3. B', '  ```'], [3]],
+    [
+      'a body line that only looks like a closing fence',
+      ['```steps', '1. A', '2. B', '```js', '```'],
+      [4],
+    ],
+    ['a blank first line', ['```steps', '', '1. A', '3. B', '```'], [4]],
+    ['no closing fence', ['```steps', '1. A', '3. B'], [3]],
+  ])('Under %s, validateDataBlocks must report the document line', (_, markdown, expected) => {
+    expect(validateDataBlocks(lines(...markdown)).map(({ line }) => line)).toEqual(expected);
+  });
+
+  it.each([
+    ['indented code', ['Text', '', '    ```steps', '    oops', '    ```']],
+    ['a backtick in the info string', ['```steps `x`', 'oops']],
+  ])('Under %s, validateDataBlocks must ignore text that is not a fence', (_, markdown) => {
+    expect(validateDataBlocks(lines(...markdown))).toEqual([]);
+  });
+
+  it('Under a block quoted inside a longer fence, validateDataBlocks must ignore it', () => {
+    expect(validateDataBlocks(lines('````md', '```steps', 'oops', '```', '````'))).toEqual([]);
+  });
+
+  it('Under the syntax guide, every example must parse and every block type must have one', () => {
+    const languages = Array.from(
+      DATA_BLOCK_SYNTAX_GUIDE.matchAll(/^```([a-z]+)$/gm),
+      match => match[1],
+    );
+
+    expect(validateDataBlocks(DATA_BLOCK_SYNTAX_GUIDE)).toEqual([]);
+    expect([...languages].sort()).toEqual([...DATA_BLOCK_LANGUAGES].sort());
+  });
+});

@@ -15,8 +15,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Toolbar **Embed** modal (`site-embed` preset key) that turns a pasted
   CodePen, Figma, Behance, or YouTube URL into embed markdown. YouTube URLs are
   saved as `<Video provider="youtube">`.
+- Data blocks: fenced `sequence`, `steps`, `flow`, and `compare` blocks render
+  as diagrams in both the renderer and the editor preview. The body is plain
+  text, one item per line. If any line is wrong, the source stays visible with
+  the line number and reason. `color: green` picks one of the toolbar colors for
+  a block, and the theme color applies without it.
+- `chaeditor/core` exports for model-written documents:
+  `DATA_BLOCK_SYNTAX_GUIDE` (syntax to paste into a prompt),
+  `validateDataBlocks` (lists broken blocks with document line numbers), and
+  `parseDataBlock`.
+- `[text](#md-mark:)` key sentence highlight that follows the theme, with a
+  **Key sentence** option in the toolbar's background color popover.
+- `numberedHeadings` prop on `MarkdownRenderer` and `MarkdownEditor` that puts a
+  number badge before each `h2`. Headings inside toggles are not numbered.
 - `figmaEmbedHost` renderer adapter for Figma's required `embed-host`
   parameter (default `chaeditor`).
+
+### Changed
+
+- Code fences tagged `sequence`, `steps`, `flow`, or `compare` used to render as
+  code and now render as data blocks.
+- Table body rows alternate between two background tints.
 
 ### Fixed
 

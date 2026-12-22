@@ -134,6 +134,8 @@ export type TextColorPopoverRenderProps = {
   labels?: Partial<ColorStylePopoverLabels>;
   /** Applies the selected color token or hex value. */
   onApply: (colorHex: string, closePopover?: ClosePopover) => void;
+  /** Applies the theme-aware key sentence highlight. Passed to the background color popover only. */
+  onApplyKeySentence?: (closePopover?: ClosePopover) => void;
   onTriggerMouseDown?: React.MouseEventHandler<HTMLButtonElement>;
   triggerClassName?: string;
 };

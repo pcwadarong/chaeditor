@@ -40,6 +40,35 @@ export const markdownBodyClass = css({
   },
 });
 
+/**
+ * Numbers each `h2` with a badge. CSS counters keep it SSR-safe and leave the heading text alone.
+ *
+ * Headings inside `details` are skipped: a closed `details` contains its counters, so opening one
+ * would renumber every heading after it. The generated footnotes heading is not a section either.
+ */
+export const markdownNumberedHeadingsClass = css({
+  counterReset: '[chaeditor-section]',
+  '& h2:not(details *):not([data-footnotes] *)': {
+    counterIncrement: '[chaeditor-section]',
+    _before: {
+      content: 'counter(chaeditor-section)',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      minWidth: '[1.6em]',
+      height: '[1.6em]',
+      mr: '[0.5em]',
+      px: '[0.35em]',
+      borderRadius: '[0.4em]',
+      background: 'primarySubtle',
+      color: '[color-mix(in srgb, var(--colors-primary) 70%, var(--colors-text))]',
+      fontSize: '[0.7em]',
+      letterSpacing: '[0]',
+      verticalAlign: '[0.12em]',
+    },
+  },
+});
+
 export const markdownLinkClass = css({
   color: 'primary',
   textDecoration: 'underline',
@@ -181,6 +210,20 @@ export const markdownHighlightedTextClass = css({
   fontWeight: 'medium',
 });
 
+/**
+ * Key-sentence highlight. Follows the theme, unlike the fixed colors of `#md-bg:`.
+ * `primarySubtle` is too close to a white page to stand out inside a paragraph.
+ */
+export const markdownKeySentenceClass = css({
+  px: '[0.25rem]',
+  py: '[0.08rem]',
+  borderRadius: '[0.35rem]',
+  background: 'primaryMuted',
+  color: 'text',
+  fontWeight: 'medium',
+  boxDecorationBreak: 'clone',
+});
+
 export const markdownCodeBlockFrameClass = css({
   overflow: 'hidden',
   border: '[1px solid var(--colors-border)]',
@@ -283,6 +326,9 @@ export const markdownTableClass = css({
   '& th': {
     background: 'surfaceMuted',
     fontWeight: '[700]',
+  },
+  '& tbody tr:nth-child(even) td': {
+    background: '[color-mix(in srgb, var(--colors-surface-muted) 50%, var(--colors-surface))]',
   },
   '& tr:last-child td': {
     borderBottom: 'none',
