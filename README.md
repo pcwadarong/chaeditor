@@ -105,15 +105,17 @@ Payment provider --> Order server: Reservation id
 ```
 ````
 
-| Block           | What it answers                    |
-| --------------- | ---------------------------------- |
-| `sequence`      | who sends what to whom             |
-| `steps`, `flow` | what happens in which order        |
-| `compare`       | how two or three paths differ      |
-| `bars`          | which amounts are bigger           |
-| `trend`         | which way a number moves over time |
+| Block           | What it answers                                                      |
+| --------------- | -------------------------------------------------------------------- |
+| `sequence`      | who sends what to whom                                               |
+| `steps`, `flow` | what happens in which order                                          |
+| `compare`       | how two or three paths differ                                        |
+| `bars`          | which amounts are bigger (lying, standing, side by side, or stacked) |
+| `trend`         | which way a number moves over time, up to five lines                 |
+| `share`         | how much of the whole each part takes (donut or flat bar)            |
+| `stats`         | the few results to read first                                        |
 
-Blocks use your theme color. Add `color: green` at the top of a block to pick another: red, orange, yellow, green, blue, purple, or gray.
+Blocks use your theme color. Add `color: green` at the top of a block to pick another: red, orange, yellow, green, blue, purple, or gray. Charts that color each part, such as a donut or stacked bars, use one fixed set of colors, ordered so that neighboring parts stay apart with red-green color blindness.
 
 To let a model write them, put the syntax guide in its prompt and check the result before saving:
 

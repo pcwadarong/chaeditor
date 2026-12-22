@@ -4,6 +4,8 @@ import { BarsBlockView } from '@/entities/data-block/blocks/bars/view';
 import { CompareBlockView } from '@/entities/data-block/blocks/compare/view';
 import { FlowBlockView } from '@/entities/data-block/blocks/flow/view';
 import { SequenceBlockView } from '@/entities/data-block/blocks/sequence/view';
+import { ShareBlockView } from '@/entities/data-block/blocks/share/view';
+import { StatsBlockView } from '@/entities/data-block/blocks/stats/view';
 import { StepsBlockView } from '@/entities/data-block/blocks/steps/view';
 import { TrendBlockView } from '@/entities/data-block/blocks/trend/view';
 import type { DataBlock, DataBlockLanguage } from '@/entities/data-block/model/registry';
@@ -24,6 +26,8 @@ const dataBlockViews: {
   compare: CompareBlockView,
   flow: FlowBlockView,
   sequence: SequenceBlockView,
+  share: ShareBlockView,
+  stats: StatsBlockView,
   steps: StepsBlockView,
   trend: TrendBlockView,
 };

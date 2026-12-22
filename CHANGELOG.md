@@ -15,11 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Toolbar **Embed** modal (`site-embed` preset key) that turns a pasted
   CodePen, Figma, Behance, or YouTube URL into embed markdown. YouTube URLs are
   saved as `<Video provider="youtube">`.
-- Data blocks: fenced `sequence`, `steps`, `flow`, `compare`, `bars`, and `trend`
-  blocks render as diagrams and charts in both the renderer and the editor
-  preview. The body is plain text, one item per line. If any line is wrong, the
-  source stays visible with the line number and reason. `color: green` picks one
-  of the toolbar colors for a block, and the theme color applies without it.
+- Data blocks: fenced `sequence`, `steps`, `flow`, `compare`, `bars`, `trend`,
+  `share`, and `stats` blocks render as diagrams and charts in both the renderer
+  and the editor preview. The body is plain text, one item per line. If any line
+  is wrong, the source stays visible with the line number and reason.
+  `color: green` picks one of the toolbar colors for a block, and the theme
+  color applies without it.
+- Chart options: `layout: column` and `layout: stacked` for `bars`,
+  `series: A, B` for several numbers per line in `bars` and `trend`, and
+  `layout: bar` for `share`. Charts that color each part use a fixed set of
+  colors checked for red-green color blindness.
 - `chaeditor/core` exports for model-written documents:
   `DATA_BLOCK_SYNTAX_GUIDE` (syntax to paste into a prompt),
   `validateDataBlocks` (lists broken blocks with document line numbers), and
@@ -33,8 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Code fences tagged `sequence`, `steps`, `flow`, `compare`, `bars`, or `trend`
-  used to render as code and now render as data blocks.
+- Code fences tagged `sequence`, `steps`, `flow`, `compare`, `bars`, `trend`,
+  `share`, or `stats` used to render as code and now render as data blocks.
 - Table body rows alternate between two background tints.
 
 ### Fixed

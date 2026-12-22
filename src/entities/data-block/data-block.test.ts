@@ -8,6 +8,7 @@ import {
   parseDataBlock,
   validateDataBlocks,
 } from '@/entities/data-block';
+import { sumCells } from '@/entities/data-block/ui/chart-format';
 
 const lines = (...values: string[]) => values.join('\n');
 
@@ -229,9 +230,9 @@ describe('bars and trend', () => {
     expect(parseOk('trend', 'unit: 건', '09:00: 1,204.5', '10:00: -', '! 11:00: -3')).toMatchObject(
       {
         rows: [
-          { displayValue: '1,204.5', label: '09:00', value: 1204.5 },
-          { label: '10:00', value: null },
-          { isFocus: true, label: '11:00', value: -3 },
+          { cells: [{ displayValue: '1,204.5', value: 1204.5 }], label: '09:00' },
+          { cells: [{ value: null }], label: '10:00' },
+          { cells: [{ value: -3 }], isFocus: true, label: '11:00' },
         ],
         unit: '건',
       },
@@ -250,6 +251,157 @@ describe('bars and trend', () => {
     ['trend', ['A: 1'], '1: 1 rows, a trend block needs 2 to 20'],
   ])('Under a %s block %j, the parser must report %s', (language, body, message) => {
     expect(parseErrors(language, ...body)).toEqual([message]);
+  });
+});
+
+describe('charts with several numbers', () => {
+  it('Under a series header, the parser must read one number per name and the highlighted name', () => {
+    expect(
+      parseOk('bars', 'series: 작년, ! 올해', '1분기: 1,042 | -', '2분기: 51 | 64'),
+    ).toMatchObject({
+      layout: 'column',
+      rows: [
+        { cells: [{ value: 1042 }, { value: null }], label: '1분기' },
+        { cells: [{ value: 51 }, { value: 64 }], label: '2분기' },
+      ],
+      series: [
+        { isFocus: false, name: '작년' },
+        { isFocus: true, name: '올해' },
+      ],
+    });
+  });
+
+  it('Under no layout header, bars must lie down and share must be a donut', () => {
+    expect(parseOk('bars', 'A: 1', 'B: 2')).toMatchObject({ layout: 'row', series: [] });
+    expect(parseOk('share', 'A: 1', 'B: 2')).toMatchObject({ layout: 'donut' });
+  });
+
+  it.each<[DataBlockLanguage, string[], string]>([
+    ['bars', ['A: 1 | 2', 'B: 3'], '1: 2 numbers in one line need their names in "series:"'],
+    ['bars', ['series: X, Y', 'A: 1 | 2', 'B: 3'], '3: 1 numbers for 2 series'],
+    ['bars', ['series: X, X', 'A: 1 | 2', 'B: 3 | 4'], '1: "series:" has the same name twice'],
+    ['bars', ['series: X, Y', 'A: - | 2', 'B: - | 4'], '2: series "X" has no number'],
+    [
+      'bars',
+      ['series: X, Y', '! A: 1 | 2', 'B: 3 | 4'],
+      '2: with "series:", put "!" before a series name instead of a line',
+    ],
+    [
+      'bars',
+      ['series: W, X, Y, Z', 'A: 1 | 2 | 3 | 4', 'B: 1 | 2 | 3 | 4'],
+      '1: 4 bars side by side, the limit is 3. Use "layout: stacked" if they add up to a whole, or write a table',
+    ],
+    [
+      'bars',
+      ['layout: stacked', 'A: 1', 'B: 2'],
+      '1: "layout: stacked" needs the names of the parts in "series:"',
+    ],
+    [
+      'bars',
+      ['layout: stacked', 'series: X, Y', 'A: 1 | -', 'B: 3 | 4'],
+      '3: a stacked bar needs every number, or its total is wrong',
+    ],
+    ['bars', ['layout: pie', 'A: 1', 'B: 2'], '1: unknown layout "pie", use row, column, stacked'],
+    [
+      'bars',
+      ['layout: column', ...Array.from({ length: 13 }, (_, index) => `L${index}: 1`)],
+      '2: 13 columns, the limit is 12. Use "layout: row" or "trend"',
+    ],
+    [
+      'trend',
+      ['series: W, X, Y, Z', 'A: 1 | 2 | 3 | 4', 'B: 1 | 2 | 3 | 4'],
+      '1: with 4 series, put "!" before the one to look at. The others turn gray',
+    ],
+    [
+      'trend',
+      ['series: ! U, V, W, X, Y, Z', 'A: 1|2|3|4|5|6', 'B: 1|2|3|4|5|6'],
+      '1: 6 series, this chart takes 2 to 5. Split the chart or write a table',
+    ],
+    ['share', ['A: 1 | 2', 'B: 3'], '1: 2 numbers in one line, a share block takes one'],
+    ['share', ['A: 1', 'B: 2', 'C: -'], '3: every part needs a number of 0 or more'],
+    ['share', ['A: 0', 'B: 0'], '1: the parts add up to 0'],
+    [
+      'share',
+      ['unit: %', 'A: 46', 'B: 28'],
+      '2: the parts add up to 74%, not 100%. Add the missing part, or use "bars"',
+    ],
+    [
+      'share',
+      ['A: 1', 'B: 1', 'C: 1', 'D: 1', 'E: 1', 'F: 1'],
+      '1: 6 rows, a share block needs 2 to 5',
+    ],
+    ['stats', ['Orders: 12'], '1: 1 items, a stats block needs 2 to 4'],
+    ['stats', ['Orders: 12', 'Tickets'], '2: expected "label: value | description"'],
+  ])('Under a %s block %j, the parser must report %s', (language, body, message) => {
+    expect(parseErrors(language, ...body)).toEqual([message]);
+  });
+
+  it('Under a number with more than 15 digits, every chart must reject the line', () => {
+    const message = '2: a number can have up to 15 digits';
+
+    expect(parseErrors('bars', 'A: 1', `B: 1.${'0'.repeat(101)}`)).toEqual([message]);
+    expect(parseErrors('trend', 'A: 1', `B: 1${'0'.repeat(400)}`)).toEqual([message]);
+    expect(parseErrors('share', 'A: 1', 'B: 9007199254740993')).toEqual([message]);
+    expect(parseErrors('bars', 'A: 1', 'B: 999,999,999,999.999')).toEqual([]);
+  });
+
+  it('Under percentages rounded one by one, share must accept a total just off 100', () => {
+    expect(parseErrors('share', 'unit: %', 'A: 33.3', 'B: 33.3', 'C: 33.3')).toEqual([]);
+  });
+
+  it('Under a note after the rows, charts must read it as the note', () => {
+    expect(parseOk('share', 'A: 1', 'B: 2', 'note: One answer each')).toMatchObject({
+      note: 'One answer each',
+      rows: [{ label: 'A' }, { label: 'B' }],
+    });
+  });
+
+  it.each<[DataBlockLanguage, string[]]>([
+    ['bars', ['A: 1', 'B: 2', 'note: 3']],
+    ['bars', ['A: 1', 'B: 2', 'note: -']],
+    ['trend', ['A: 1', 'B: 2', 'note: 1,204.5']],
+    ['bars', ['series: X, Y', 'A: 1 | 2', 'note: 5 | 6']],
+    ['stats', ['A: 1', 'B: 2', 'note: 860 | was 1,240']],
+  ])(
+    'Under a %s row labeled "note" in %j, the parser must not drop it silently',
+    (language, body) => {
+      expect(parseErrors(language, ...body)).toContain(
+        `${body.length}: "note:" is the text under the block and cannot be data, use another label`,
+      );
+    },
+  );
+
+  it('Under times in a stats line, the parser must keep their colons', () => {
+    expect(
+      parseOk('stats', 'Opens: 9:30 | was 10:00', '09:00 orders: 12', '문의:860건'),
+    ).toMatchObject({
+      items: [
+        { description: 'was 10:00', label: 'Opens', value: '9:30' },
+        { label: '09:00 orders', value: '12' },
+        { label: '문의', value: '860건' },
+      ],
+    });
+  });
+});
+
+describe('sumCells', () => {
+  it.each([
+    [['100000000000000', '0.01'], '100000000000000.01'],
+    [['0.1', '0.2'], '0.3'],
+    [['1,234,567.89', '0.01'], '1,234,567.90'],
+    [['900', '200'], '1,100'],
+    [['1200', '900.5'], '2100.5'],
+    [['0', '0'], '0'],
+  ])('Under %j, the total must be exactly %s', (values, total) => {
+    const cells = values.map(displayValue => ({
+      displayValue,
+      value: Number(displayValue.replaceAll(',', '')),
+    }));
+
+    expect(sumCells(cells)).toEqual({
+      displayValue: total,
+      value: Number(total.replaceAll(',', '')),
+    });
   });
 });
 
@@ -308,6 +460,6 @@ describe('validateDataBlocks', () => {
     );
 
     expect(validateDataBlocks(DATA_BLOCK_SYNTAX_GUIDE)).toEqual([]);
-    expect([...languages].sort()).toEqual([...DATA_BLOCK_LANGUAGES].sort());
+    expect(new Set(languages)).toEqual(new Set(DATA_BLOCK_LANGUAGES));
   });
 });
