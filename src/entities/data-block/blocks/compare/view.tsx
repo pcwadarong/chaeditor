@@ -1,15 +1,15 @@
 import React, { type CSSProperties } from 'react';
 
-import type { CompareBlock } from '@/entities/editor-core/model/data-blocks/types';
+import type { CompareBlock } from '@/entities/data-block/blocks/compare/definition';
 import {
   compareColumnClass,
   compareColumnsClass,
   compareItemClass,
   compareListClass,
   compareNameClass,
-} from '@/shared/ui/markdown/data-blocks/compare-block.panda';
-import { NumberBadge } from '@/shared/ui/markdown/data-blocks/number-badge';
-import { NumberedItemText } from '@/shared/ui/markdown/data-blocks/steps-block';
+} from '@/entities/data-block/blocks/compare/view.panda';
+import { NumberBadge } from '@/entities/data-block/ui/number-badge';
+import { NumberedItemText } from '@/entities/data-block/ui/numbered-item-text';
 
 /**
  * Renders two or three paths side by side, stacked in narrow figures.

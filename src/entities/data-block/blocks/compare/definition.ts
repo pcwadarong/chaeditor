@@ -3,11 +3,18 @@ import {
   parseNumberedItem,
   readDataBlockSource,
   toParseResult,
-} from '@/entities/editor-core/model/data-blocks/read-source';
+} from '@/entities/data-block/model/read-source';
 import type {
-  CompareBlock,
-  DataBlockParseResult,
-} from '@/entities/editor-core/model/data-blocks/types';
+  DataBlockDefinition,
+  DataBlockMeta,
+  NumberedItem,
+  ParseResult,
+} from '@/entities/data-block/model/types';
+
+export type CompareBlock = DataBlockMeta & {
+  columns: { items: NumberedItem[]; name: string }[];
+  type: 'compare';
+};
 
 const MIN_COLUMNS = 2;
 const MAX_COLUMNS = 3;
@@ -16,7 +23,7 @@ const MAX_ITEMS = 6;
 /**
  * Parses a `compare` block: two or three paths, each a column of numbered steps.
  */
-export const parseCompare = (body: string): DataBlockParseResult<CompareBlock> => {
+const parseCompare = (body: string): ParseResult<CompareBlock> => {
   const { describeUnexpectedLine, errors, lines, meta } = readDataBlockSource({
     body,
   });
@@ -85,4 +92,24 @@ export const parseCompare = (body: string): DataBlockParseResult<CompareBlock> =
     },
     errors,
   );
+};
+
+export const compareDefinition: DataBlockDefinition<CompareBlock> = {
+  language: 'compare',
+  question: 'How do two or three step-by-step paths differ?',
+  guide: `\`\`\`compare
+title: Who holds the money, and who pays out
+## Individual seller
+1. Wallet payment | Held in escrow
+2. Purchase confirmed | 48 hours after delivery
+3. Payout | To the seller's bank account
+## Business seller
+1. Card payment | Held by the payment provider
+2. Purchase confirmed | 48 hours after delivery
+3. Payout | Provider pays the business account
+\`\`\`
+
+- \`## Name\` starts a column. Write 2 or 3 columns with 1 to 6 items each. Items follow the \`steps\` format and restart from 1 in each column.
+- Items are drawn as numbered steps, so use it only when their order matters. To compare properties such as price or limits, write a Markdown table.`,
+  parse: parseCompare,
 };

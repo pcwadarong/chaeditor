@@ -2,8 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { renderToReadableStream } from 'react-dom/server';
 
-import { DATA_BLOCK_LANGUAGES } from '@/entities/editor-core/model/data-blocks';
-import { DATA_BLOCK_SYNTAX_GUIDE } from '@/entities/editor-core/model/data-blocks/syntax-guide';
+import { DATA_BLOCK_LANGUAGES, DATA_BLOCK_SYNTAX_GUIDE } from '@/entities/data-block';
 import { MarkdownRenderer } from '@/shared/ui/markdown/markdown-renderer';
 import { MarkdownEditor } from '@/widgets/editor';
 

@@ -1,12 +1,12 @@
 import React from 'react';
 
-import type { FlowBlock } from '@/entities/editor-core/model/data-blocks/types';
+import type { FlowBlock } from '@/entities/data-block/blocks/flow/definition';
 import {
   flowArrowClass,
   flowChipClass,
   flowListClass,
   flowStageClass,
-} from '@/shared/ui/markdown/data-blocks/flow-block.panda';
+} from '@/entities/data-block/blocks/flow/view.panda';
 
 /**
  * Renders a short chain of stage names that wraps instead of scrolling.

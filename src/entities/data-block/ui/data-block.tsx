@@ -1,31 +1,27 @@
-import React, { type CSSProperties, type ReactNode } from 'react';
+import React, { type ComponentType, type CSSProperties } from 'react';
 
-import type { DataBlock, DataBlockError } from '@/entities/editor-core/model/data-blocks/types';
-import { markdownColorPresets } from '@/shared/lib/markdown/markdown-color-presets';
-import { CompareBlockView } from '@/shared/ui/markdown/data-blocks/compare-block';
+import { CompareBlockView } from '@/entities/data-block/blocks/compare/view';
+import { FlowBlockView } from '@/entities/data-block/blocks/flow/view';
+import { SequenceBlockView } from '@/entities/data-block/blocks/sequence/view';
+import { StepsBlockView } from '@/entities/data-block/blocks/steps/view';
+import type { DataBlock, DataBlockLanguage } from '@/entities/data-block/model/registry';
+import type { DataBlockError } from '@/entities/data-block/model/types';
 import {
   dataBlockErrorClass,
   dataBlockFrameClass,
   dataBlockTitleClass,
-} from '@/shared/ui/markdown/data-blocks/data-block.panda';
-import { FlowBlockView } from '@/shared/ui/markdown/data-blocks/flow-block';
-import { SequenceBlockView } from '@/shared/ui/markdown/data-blocks/sequence-block';
-import { StepsBlockView } from '@/shared/ui/markdown/data-blocks/steps-block';
+} from '@/entities/data-block/ui/data-block.panda';
+import { markdownColorPresets } from '@/shared/lib/markdown/markdown-color-presets';
 
-/**
- * Picks the view for a parsed block.
- */
-const renderDataBlockBody = (block: DataBlock): ReactNode => {
-  switch (block.type) {
-    case 'compare':
-      return <CompareBlockView block={block} />;
-    case 'flow':
-      return <FlowBlockView block={block} />;
-    case 'sequence':
-      return <SequenceBlockView block={block} />;
-    case 'steps':
-      return <StepsBlockView block={block} />;
-  }
+const dataBlockViews: {
+  [TLanguage in DataBlockLanguage]: ComponentType<{
+    block: Extract<DataBlock, { type: TLanguage }>;
+  }>;
+} = {
+  compare: CompareBlockView,
+  flow: FlowBlockView,
+  sequence: SequenceBlockView,
+  steps: StepsBlockView,
 };
 
 /**
@@ -68,16 +64,21 @@ const getColorVariables = (color?: string) => {
 /**
  * Renders a parsed data block. Has no client-only code, so the async renderer can use it.
  */
-export const MarkdownDataBlock = ({ block }: { block: DataBlock }) => (
-  <figure
-    className={dataBlockFrameClass}
-    data-markdown-data-block={block.type}
-    style={getColorVariables(block.color)}
-  >
-    {block.title ? <figcaption className={dataBlockTitleClass}>{block.title}</figcaption> : null}
-    {renderDataBlockBody(block)}
-  </figure>
-);
+export const MarkdownDataBlock = ({ block }: { block: DataBlock }) => {
+  // TypeScript cannot link `block.type` to the view it picks, though the map above guarantees it.
+  const BlockView = dataBlockViews[block.type] as ComponentType<{ block: DataBlock }>;
+
+  return (
+    <figure
+      className={dataBlockFrameClass}
+      data-markdown-data-block={block.type}
+      style={getColorVariables(block.color)}
+    >
+      {block.title ? <figcaption className={dataBlockTitleClass}>{block.title}</figcaption> : null}
+      <BlockView block={block} />
+    </figure>
+  );
+};
 
 /**
  * Shows why a data block fell back to its source text.

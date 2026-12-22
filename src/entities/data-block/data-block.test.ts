@@ -2,12 +2,12 @@ import { bundledLanguages, bundledLanguagesAlias } from 'shiki';
 
 import {
   DATA_BLOCK_LANGUAGES,
+  DATA_BLOCK_SYNTAX_GUIDE,
+  type DataBlockLanguage,
   isDataBlockLanguage,
   parseDataBlock,
-} from '@/entities/editor-core/model/data-blocks';
-import { DATA_BLOCK_SYNTAX_GUIDE } from '@/entities/editor-core/model/data-blocks/syntax-guide';
-import type { DataBlockLanguage } from '@/entities/editor-core/model/data-blocks/types';
-import { validateDataBlocks } from '@/entities/editor-core/model/data-blocks/validate-data-blocks';
+  validateDataBlocks,
+} from '@/entities/data-block';
 
 const lines = (...values: string[]) => values.join('\n');
 
