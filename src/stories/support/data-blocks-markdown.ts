@@ -74,6 +74,140 @@ title: 돈을 누가 보관하고 누가 정산하나
 | 수수료 | 3.3% | 2.9% |
 | 정산일 | 다음 날 | 매주 수요일 |
 
+## 결과부터 볼게요
+
+\`\`\`stats
+title: 2주 뒤 결과
+! 첫 화면: 1.3초 | 전에는 4.1초
+전환율: 4.2% | 전에는 3.0%
+문의: 860건 | 전에는 1,240건
+\`\`\`
+
+\`\`\`share
+title: 방문의 절반 가까이가 검색에서 시작해요
+unit: %
+! 검색: 46
+추천: 28
+공유 링크: 17
+기타: 9
+\`\`\`
+
+\`\`\`share
+title: Where orders came from
+layout: bar
+unit: orders
+note: Oct 1 to 31
+App: 1,240
+Web: 860
+Partners: 415
+Phone: 212
+Mail: 96
+\`\`\`
+
+\`\`\`bars
+title: 월별 주문 수
+layout: column
+unit: 건
+5월: 820
+6월: 910
+7월: 1,040
+8월: 980
+! 9월: 1,290
+10월: 1,180
+\`\`\`
+
+\`\`\`bars
+title: 12 months need a wide screen, and lie down on a phone
+layout: column
+Jan: 1,820
+Feb: 1,910
+Mar: 2,040
+Apr: 1,980
+May: 2,290
+Jun: 2,180
+Jul: 2,240
+Aug: -
+Sep: 2,410
+Oct: 2,520
+! Nov: 2,900
+Dec: 2,610
+\`\`\`
+
+\`\`\`bars
+title: 분기마다 작년보다 더 팔았어요
+series: 작년, ! 올해
+1분기: 42 | 58
+2분기: 51 | 64
+3분기: 48 | 79
+4분기: 60 | 92
+\`\`\`
+
+\`\`\`bars
+title: Reply time by team
+series: Phone, Chat, Mail
+unit: min
+layout: row
+Payments: 12 | 8 | 45
+Delivery: 9 | 6 | 38
+Accounts: 14 | - | 52
+\`\`\`
+
+\`\`\`bars
+title: 앱 주문이 전체를 끌어올렸어요
+layout: stacked
+series: 앱, 웹, 제휴
+7월: 40 | 22 | 10
+8월: 44 | 25 | 14
+9월: 51 | 26 | 19
+10월: 58 | 30 | 22
+\`\`\`
+
+\`\`\`bars
+title: Five parts with the rest in gray
+layout: stacked
+series: App, Web, Partners, Phone, Other
+unit: orders
+Payments and refunds: 1,200 | 640 | 310 | 90 | 40
+Delivery: 980 | 710 | 260 | 120 | 25
+Accounts: 430 | 220 | 180 | 60 | 0
+\`\`\`
+
+\`\`\`trend
+title: 새 화면이 7월부터 앞서요
+unit: %
+series: ! 새 화면, 기존 화면
+5월: 31 | 32
+6월: 33 | 31
+7월: 38 | 33
+8월: 44 | 32
+9월: 49 | 34
+10월: 56 | 33
+\`\`\`
+
+\`\`\`trend
+title: Three lines keep their own colors
+unit: %
+series: Search, Recommendations, Shared
+May: 30 | 41 | 22
+Jun: 34 | 38 | 29
+Jul: 33 | 43 | 27
+Aug: 41 | 40 | -
+Sep: 47 | 44 | 33
+Oct: 56 | 45 | 44
+\`\`\`
+
+\`\`\`trend
+title: 선이 다섯 개면 하나만 색을 써요
+unit: %
+series: ! 검색, 추천, 공유, 광고, 메일
+5월: 30 | 41 | 22 | 35 | 26
+6월: 34 | 38 | 29 | 31 | 24
+7월: 33 | 43 | 27 | 36 | 20
+8월: 41 | 40 | 35 | 28 | 22
+9월: 47 | 44 | 33 | 30 | 17
+10월: 56 | 45 | 36 | 26 | 25
+\`\`\`
+
 ## 숫자는 어떻게 변했나
 
 \`\`\`bars

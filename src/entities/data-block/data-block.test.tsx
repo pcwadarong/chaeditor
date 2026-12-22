@@ -24,8 +24,12 @@ const fence = (language: string, ...lines: string[]) =>
   ['```' + language, ...lines, '```'].join('\n');
 
 const listBlocks = (container: ParentNode) =>
-  Array.from(container.querySelectorAll('[data-markdown-data-block]'), element =>
-    element.getAttribute('data-markdown-data-block'),
+  Array.from(
+    new Set(
+      Array.from(container.querySelectorAll('[data-markdown-data-block]'), element =>
+        element.getAttribute('data-markdown-data-block'),
+      ),
+    ),
   ).sort();
 
 describe('data blocks', () => {
@@ -113,6 +117,40 @@ describe('data blocks', () => {
 
     await renderServer(fence('trend', 'May: 420', 'Jun: 60', 'Jul: 210', 'Aug: 380'));
     expect(screen.queryByText('0')).not.toBeInTheDocument();
+  });
+
+  it('Under a stacked bar, each part must carry its name and the total must follow', async () => {
+    await renderServer(
+      fence('bars', 'layout: stacked', 'series: App, Web', 'Q1: 0.1 | 0.2', 'Q2: 1.5 | 2'),
+    );
+
+    expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual([
+      'Q1App: 0.1Web: 0.20.3',
+      'Q2App: 1.5Web: 23.5',
+    ]);
+  });
+
+  it('Under amounts, share must add the percentage of each part', async () => {
+    await renderServer(fence('share', 'unit: orders', 'App: 1,500', 'Web: 499', 'Mail: 1'));
+
+    expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual([
+      'App1,500 orders 75%',
+      'Web499 orders 25%',
+      'Mail1 orders 0.1%',
+    ]);
+  });
+
+  it('Under several lines, trend must name each line in the description and drop an outdated end value', async () => {
+    const body = await renderServer(
+      fence('trend', 'series: New, Old', 'May: 1 | 7', 'Jun: 2 | 8', 'Jul: 3 | -'),
+    );
+
+    expect(screen.getByRole('img')).toHaveAccessibleName(
+      'New, May: 1, Jun: 2, Jul: 3. Old, May: 7, Jun: 8, Jul: -',
+    );
+    expect(body.querySelectorAll('polyline')).toHaveLength(2);
+    expect(screen.getByText('New').parentElement).toHaveTextContent('New3');
+    expect(screen.getByText('Old').parentElement).toHaveTextContent(/^Old$/);
   });
 
   it('Under other code fences, the output must not change', async () => {

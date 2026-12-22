@@ -7,6 +7,11 @@ export const trendGridClass = css({
   rowGap: '4',
   maxWidth: '[44rem]',
   pt: '6',
+  '&[data-series]': {
+    gridTemplateColumns: '[max-content minmax(0, 1fr) fit-content(45%)]',
+    columnGap: '2',
+    pt: '3',
+  },
 });
 
 export const trendAxisClass = css({
@@ -47,10 +52,12 @@ export const trendLineClass = css({
   height: 'full',
   overflow: 'visible',
   fill: '[none]',
-  stroke: '[var(--data-block-primary)]',
   strokeWidth: '[2]',
   strokeLinejoin: 'round',
   strokeLinecap: 'round',
+  '& [data-focus]': {
+    strokeWidth: '[3]',
+  },
 });
 
 export const trendDotClass = css({
@@ -58,7 +65,6 @@ export const trendDotClass = css({
   width: '[0.4375rem]',
   height: '[0.4375rem]',
   borderRadius: 'full',
-  background: '[var(--data-block-primary)]',
   boxShadow: '[0 0 0 2px var(--colors-surface)]',
   transform: 'translate(-50%, -50%)',
   '&[data-focus]': {
@@ -87,7 +93,47 @@ export const trendTickClass = css({
   '&[data-callout-above]': {
     mt: '5',
   },
+  overflowWrap: 'normal',
   '& > span': {
     px: '0.5',
   },
+  '[data-series] > &': {
+    '& > span': {
+      px: '0',
+    },
+  },
+});
+
+export const trendEndLabelsClass = css({
+  gridRow: '[1]',
+  gridColumn: '[3]',
+  display: 'grid',
+  position: 'relative',
+  color: 'textSubtle',
+  fontSize: 'sm',
+  fontVariantNumeric: 'tabular-nums',
+});
+
+/**
+ * Every label shares one grid cell, so the column is as wide as the longest one.
+ */
+export const trendEndLabelClass = css({
+  gridArea: '[1 / 1]',
+  position: 'relative',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1.5',
+  minWidth: '0',
+  height: '[0]',
+  whiteSpace: 'nowrap',
+  '&[data-focus]': {
+    color: 'text',
+    fontWeight: 'bold',
+  },
+});
+
+export const trendEndLabelNameClass = css({
+  minWidth: '0',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
 });

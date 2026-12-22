@@ -2,6 +2,8 @@ import { barsDefinition } from '@/entities/data-block/blocks/bars/definition';
 import { compareDefinition } from '@/entities/data-block/blocks/compare/definition';
 import { flowDefinition } from '@/entities/data-block/blocks/flow/definition';
 import { sequenceDefinition } from '@/entities/data-block/blocks/sequence/definition';
+import { shareDefinition } from '@/entities/data-block/blocks/share/definition';
+import { statsDefinition } from '@/entities/data-block/blocks/stats/definition';
 import { stepsDefinition } from '@/entities/data-block/blocks/steps/definition';
 import { trendDefinition } from '@/entities/data-block/blocks/trend/definition';
 import type { DataBlockDefinition, ParseResult } from '@/entities/data-block/model/types';
@@ -14,6 +16,8 @@ export const dataBlockDefinitions = [
   compareDefinition,
   barsDefinition,
   trendDefinition,
+  shareDefinition,
+  statsDefinition,
 ] as const;
 
 type BlockOf<TDefinition> = TDefinition extends DataBlockDefinition<infer TBlock> ? TBlock : never;
