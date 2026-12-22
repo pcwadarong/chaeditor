@@ -95,32 +95,32 @@ describe('sequence', () => {
     expect(
       parseOk(
         'sequence',
-        '구매자 -> 서버: 상태: 대기 -> 완료',
-        '서버: 09:00 -> 10:00 확인',
-        '서버 --> 구매자: 끝',
+        '나 -> 도서관: 상태: 대기 -> 완료',
+        '도서관: 09:00 -> 10:00 확인',
+        '도서관 --> 나: 끝',
       ),
     ).toEqual({
-      actors: ['구매자', '서버'],
+      actors: ['나', '도서관'],
       steps: [
         {
-          from: '구매자',
+          from: '나',
           isFocus: false,
           isResponse: false,
           label: '상태: 대기 -> 완료',
-          to: '서버',
+          to: '도서관',
           type: 'message',
         },
         {
-          actor: '서버',
+          actor: '도서관',
           lines: [{ isFocus: false, text: '09:00 -> 10:00 확인' }],
           type: 'note',
         },
         {
-          from: '서버',
+          from: '도서관',
           isFocus: false,
           isResponse: true,
           label: '끝',
-          to: '구매자',
+          to: '나',
           type: 'message',
         },
       ],
@@ -157,7 +157,7 @@ describe('sequence', () => {
     [['actors: A, B, A', 'A -> B: x'], '1: actor "A" is listed twice'],
     [['A -> B: x', 'A -> A: retry'], '2: "A" sends to itself, write a note instead: "A: retry"'],
     [
-      ['titel: Orders', 'A -> B: x'],
+      ['titel: Books', 'A -> B: x'],
       '1: "titel" never sends or receives a message, add it to "actors:" if this is intended',
     ],
     [['A -> B: x', 'A ->> B: y'], '2: expected "A -> B: label", "A --> B: label", or "A: note"'],
@@ -187,20 +187,20 @@ describe('steps, flow, and compare', () => {
   });
 
   it('Under a flow line, the parser must split it into stages', () => {
-    expect(parseOk('flow', 'title: 이용 흐름', '둘러보기 -> 입주 -> 퇴거')).toEqual({
-      stages: ['둘러보기', '입주', '퇴거'],
-      title: '이용 흐름',
+    expect(parseOk('flow', 'title: 자라는 순서', '씨앗 -> 새싹 -> 열매')).toEqual({
+      stages: ['씨앗', '새싹', '열매'],
+      title: '자라는 순서',
       type: 'flow',
     });
   });
 
   it('Under columns of different lengths, the parser must keep each column', () => {
     expect(
-      parseOk('compare', '## 개인', '1. 결제', '2. 정산', '## 사업자', '1. 결제'),
+      parseOk('compare', '## 핸드드립', '1. 갈기', '2. 붓기', '## 콜드브루', '1. 갈기'),
     ).toMatchObject({
       columns: [
-        { items: [{ title: '결제' }, { title: '정산' }], name: '개인' },
-        { items: [{ title: '결제' }], name: '사업자' },
+        { items: [{ title: '갈기' }, { title: '붓기' }], name: '핸드드립' },
+        { items: [{ title: '갈기' }], name: '콜드브루' },
       ],
     });
   });
@@ -256,19 +256,19 @@ describe('bars and trend', () => {
 
 describe('charts with several numbers', () => {
   it('Under a series header, the parser must read one number per name and the highlighted name', () => {
-    expect(
-      parseOk('bars', 'series: 작년, ! 올해', '1분기: 1,042 | -', '2분기: 51 | 64'),
-    ).toMatchObject({
-      layout: 'column',
-      rows: [
-        { cells: [{ value: 1042 }, { value: null }], label: '1분기' },
-        { cells: [{ value: 51 }, { value: 64 }], label: '2분기' },
-      ],
-      series: [
-        { isFocus: false, name: '작년' },
-        { isFocus: true, name: '올해' },
-      ],
-    });
+    expect(parseOk('bars', 'series: 작년, ! 올해', '봄: 1,042 | -', '여름: 51 | 64')).toMatchObject(
+      {
+        layout: 'column',
+        rows: [
+          { cells: [{ value: 1042 }, { value: null }], label: '봄' },
+          { cells: [{ value: 51 }, { value: 64 }], label: '여름' },
+        ],
+        series: [
+          { isFocus: false, name: '작년' },
+          { isFocus: true, name: '올해' },
+        ],
+      },
+    );
   });
 
   it('Under no layout header, bars must lie down and share must be a donut', () => {
@@ -330,8 +330,8 @@ describe('charts with several numbers', () => {
       ['A: 1', 'B: 1', 'C: 1', 'D: 1', 'E: 1', 'F: 1'],
       '1: 6 rows, a share block needs 2 to 5',
     ],
-    ['stats', ['Orders: 12'], '1: 1 items, a stats block needs 2 to 4'],
-    ['stats', ['Orders: 12', 'Tickets'], '2: expected "label: value | description"'],
+    ['stats', ['Books: 12'], '1: 1 items, a stats block needs 2 to 4'],
+    ['stats', ['Books: 12', 'Comics'], '2: expected "label: value | description"'],
   ])('Under a %s block %j, the parser must report %s', (language, body, message) => {
     expect(parseErrors(language, ...body)).toEqual([message]);
   });
@@ -373,12 +373,12 @@ describe('charts with several numbers', () => {
 
   it('Under times in a stats line, the parser must keep their colons', () => {
     expect(
-      parseOk('stats', 'Opens: 9:30 | was 10:00', '09:00 orders: 12', '문의:860건'),
+      parseOk('stats', 'Opens: 9:30 | was 10:00', '09:00 buses: 12', '걸음:860보'),
     ).toMatchObject({
       items: [
         { description: 'was 10:00', label: 'Opens', value: '9:30' },
-        { label: '09:00 orders', value: '12' },
-        { label: '문의', value: '860건' },
+        { label: '09:00 buses', value: '12' },
+        { label: '걸음', value: '860보' },
       ],
     });
   });

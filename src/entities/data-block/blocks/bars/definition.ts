@@ -69,22 +69,23 @@ export const barsDefinition: DataBlockDefinition<BarsBlock> = {
   language: 'bars',
   question: 'Which of these amounts is bigger, and by how much?',
   guide: `\`\`\`bars
-title: Payment questions are the largest group
-unit: tickets
-note: Tickets opened from Oct 1 to 31
-! Payment: 1,240
-Delivery: 860
-Account: 415
+title: Novels are the largest part of my reading
+unit: pages
+note: Pages read from Oct 1 to 31
+! Novels: 1,240
+Essays: 860
+Comics: 415
 Other: 96
 \`\`\`
 
 \`\`\`bars
-title: Every quarter sold more than last year
+title: I walked more than last year in every season
+unit: km
 series: Last year, ! This year
-Q1: 42 | 58
-Q2: 51 | 64
-Q3: 48 | 79
-Q4: 60 | 92
+Spring: 42 | 58
+Summer: 51 | 64
+Fall: 48 | 79
+Winter: 60 | 92
 \`\`\`
 
 - Each line is \`label: number\`, 2 to 20 lines. Write only the number, up to 15 digits. The unit goes in \`unit:\`, up to 12 characters.

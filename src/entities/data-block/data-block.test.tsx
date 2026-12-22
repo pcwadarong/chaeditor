@@ -66,10 +66,10 @@ describe('data blocks', () => {
     await renderServer(
       fence(
         'sequence',
-        'title: 주문',
-        '구매자 -> 서버: 주문하기',
-        '서버: 재고 확인',
-        '서버 --> 구매자: 완료',
+        'title: 책 빌리기',
+        '나 -> 도서관: 책 신청',
+        '도서관: 책장 확인',
+        '도서관 --> 나: 도착',
       ),
     );
 
@@ -77,7 +77,7 @@ describe('data blocks', () => {
       within(screen.getByRole('list'))
         .getAllByRole('listitem')
         .map(item => item.textContent),
-    ).toEqual(['1구매자 → 서버주문하기', '2서버재고 확인', '3서버 ⇢ 구매자완료']);
+    ).toEqual(['1나 → 도서관책 신청', '2도서관책장 확인', '3도서관 ⇢ 나도착']);
   });
 
   it('Under a color header, only that figure must override the theme color', async () => {
@@ -121,22 +121,22 @@ describe('data blocks', () => {
 
   it('Under a stacked bar, each part must carry its name and the total must follow', async () => {
     await renderServer(
-      fence('bars', 'layout: stacked', 'series: App, Web', 'Q1: 0.1 | 0.2', 'Q2: 1.5 | 2'),
+      fence('bars', 'layout: stacked', 'series: Walk, Run', 'Mon: 0.1 | 0.2', 'Tue: 1.5 | 2'),
     );
 
     expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual([
-      'Q1App: 0.1Web: 0.20.3',
-      'Q2App: 1.5Web: 23.5',
+      'MonWalk: 0.1Run: 0.20.3',
+      'TueWalk: 1.5Run: 23.5',
     ]);
   });
 
   it('Under amounts, share must add the percentage of each part', async () => {
-    await renderServer(fence('share', 'unit: orders', 'App: 1,500', 'Web: 499', 'Mail: 1'));
+    await renderServer(fence('share', 'unit: pages', 'Novels: 1,500', 'Essays: 499', 'Poems: 1'));
 
     expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual([
-      'App1,500 orders 75%',
-      'Web499 orders 25%',
-      'Mail1 orders 0.1%',
+      'Novels1,500 pages 75%',
+      'Essays499 pages 25%',
+      'Poems1 pages 0.1%',
     ]);
   });
 

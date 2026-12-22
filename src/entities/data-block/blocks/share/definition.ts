@@ -51,11 +51,11 @@ export const shareDefinition: DataBlockDefinition<ShareBlock> = {
   language: 'share',
   question: 'How much of the whole does each part take?',
   guide: `\`\`\`share
-title: Almost half of the visits start from search
+title: Almost half of a day off is sleep
 unit: %
-! Search: 46
-Recommendations: 28
-Shared links: 17
+! Sleep: 46
+Walking: 28
+Cooking: 17
 Other: 9
 \`\`\`
 

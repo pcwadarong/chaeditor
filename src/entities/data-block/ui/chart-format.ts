@@ -1,7 +1,7 @@
 import type { ChartCell } from '@/entities/data-block/model/parse-chart';
 
 /**
- * Joins a number and its unit: `$7`, `7 orders`, `7%`, `7건`.
+ * Joins a number and its unit: `$7`, `7 books`, `7%`, `7건`.
  */
 export const formatChartValue = ({ displayValue, value }: ChartCell, unit?: string) => {
   if (value === null || !unit) return displayValue;

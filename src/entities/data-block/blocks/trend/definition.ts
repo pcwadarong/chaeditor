@@ -34,7 +34,7 @@ export const trendDefinition: DataBlockDefinition<TrendBlock> = {
   language: 'trend',
   question: 'Which way is a number moving over time?',
   guide: `\`\`\`trend
-title: Reply rate recovered after the fix
+title: More free throws go in since I slowed down
 unit: %
 Oct 21: 58
 Oct 22: 57.5
@@ -45,13 +45,13 @@ Oct 25: 66
 \`\`\`
 
 \`\`\`trend
-title: The new screen pulled ahead from July
-unit: %
-series: ! New screen, Old screen
-May: 31 | 32
-Jun: 33 | 31
-Jul: 38 | 33
-Aug: 44 | 32
+title: The tomato by the window grows faster
+unit: cm
+series: ! By the window, Inside the room
+Week 1: 5 | 5
+Week 2: 9 | 7
+Week 3: 15 | 10
+Week 4: 24 | 13
 \`\`\`
 
 - Lines follow the \`bars\` format, oldest first. Negative numbers are allowed.
