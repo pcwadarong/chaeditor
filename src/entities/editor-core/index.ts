@@ -1,18 +1,4 @@
 export type { EditorContentType } from '@/entities/editor-core/model/content-types';
-export {
-  DATA_BLOCK_LANGUAGES,
-  isDataBlockLanguage,
-  parseDataBlock,
-} from '@/entities/editor-core/model/data-blocks';
-export { DATA_BLOCK_SYNTAX_GUIDE } from '@/entities/editor-core/model/data-blocks/syntax-guide';
-export type {
-  DataBlock,
-  DataBlockError,
-  DataBlockLanguage,
-  DataBlockParseResult,
-} from '@/entities/editor-core/model/data-blocks/types';
-export type { MarkdownDataBlockError } from '@/entities/editor-core/model/data-blocks/validate-data-blocks';
-export { validateDataBlocks } from '@/entities/editor-core/model/data-blocks/validate-data-blocks';
 export type { EditorAttachment } from '@/entities/editor-core/model/editor-attachment';
 export {
   EDITOR_ATTACHMENT_FILE_INPUT_ACCEPT,

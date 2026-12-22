@@ -4,8 +4,7 @@ import type {
   SequenceBlock,
   SequenceMessage,
   SequenceNote,
-} from '@/entities/editor-core/model/data-blocks/types';
-import { NumberBadge } from '@/shared/ui/markdown/data-blocks/number-badge';
+} from '@/entities/data-block/blocks/sequence/definition';
 import {
   sequenceActorClass,
   sequenceActorsClass,
@@ -22,7 +21,8 @@ import {
   sequenceStageClass,
   sequenceStepClass,
   sequenceStepNumberClass,
-} from '@/shared/ui/markdown/data-blocks/sequence-block.panda';
+} from '@/entities/data-block/blocks/sequence/view.panda';
+import { NumberBadge } from '@/entities/data-block/ui/number-badge';
 
 /**
  * Places an arrow between two lifelines on the shared column grid.

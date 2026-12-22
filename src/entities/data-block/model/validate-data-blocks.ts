@@ -1,13 +1,11 @@
 import { fromMarkdown } from 'mdast-util-from-markdown';
 
 import {
+  type DataBlockLanguage,
   isDataBlockLanguage,
   parseDataBlock,
-} from '@/entities/editor-core/model/data-blocks/index';
-import type {
-  DataBlockError,
-  DataBlockLanguage,
-} from '@/entities/editor-core/model/data-blocks/types';
+} from '@/entities/data-block/model/registry';
+import type { DataBlockError } from '@/entities/data-block/model/types';
 
 /** A data block problem located in the whole document. `line` is 1-based. */
 export type MarkdownDataBlockError = DataBlockError & {

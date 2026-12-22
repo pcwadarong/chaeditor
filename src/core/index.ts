@@ -1,4 +1,18 @@
 export type {
+  DataBlock,
+  DataBlockError,
+  DataBlockLanguage,
+  DataBlockParseResult,
+  MarkdownDataBlockError,
+} from '@/entities/data-block';
+export {
+  DATA_BLOCK_LANGUAGES,
+  DATA_BLOCK_SYNTAX_GUIDE,
+  isDataBlockLanguage,
+  parseDataBlock,
+  validateDataBlocks,
+} from '@/entities/data-block';
+export type {
   ChaeditorThemeDefinition,
   ChaeditorThemeVariableName,
   EditorAttachment,
@@ -19,15 +33,10 @@ export type {
 export type {
   BehanceEmbedReference,
   CodepenEmbedReference,
-  DataBlock,
-  DataBlockError,
-  DataBlockLanguage,
-  DataBlockParseResult,
   EditorLinkMode,
   EmbedUrlReference,
   FigmaEmbedReference,
   FigmaEmbedType,
-  MarkdownDataBlockError,
   MarkdownSegment,
   MarkdownToolbarPresetItemKey,
   MarkdownToolbarPresetSection,
@@ -62,8 +71,6 @@ export {
   createUploadedVideoEmbedMarkdown,
   createVideoEmbedMarkdown,
   createYoutubeEmbedMarkdown,
-  DATA_BLOCK_LANGUAGES,
-  DATA_BLOCK_SYNTAX_GUIDE,
   decodeHtmlAttributeEntities,
   DEFAULT_FIGMA_EMBED_HOST,
   DEFAULT_MARKDOWN_TOOLBAR_PRESET,
@@ -84,11 +91,9 @@ export {
   isAllowedEditorAttachmentFile,
   isAllowedEditorVideoExtension,
   isAllowedEditorVideoFile,
-  isDataBlockLanguage,
   normalizeMarkdownHtmlAliases,
   normalizeSiteEmbedReference,
   outdentMarkdownList,
-  parseDataBlock,
   parseRichMarkdownSegments,
   parseToggleTitle,
   prefixLine,
@@ -98,6 +103,5 @@ export {
   restoreCursor,
   toggleHeadingLine,
   transformMarkdownOutsideCode,
-  validateDataBlocks,
   wrapSelection,
 } from '@/entities/editor-core';

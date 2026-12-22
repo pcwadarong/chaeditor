@@ -2,12 +2,12 @@ import { bundledLanguages, bundledLanguagesAlias } from 'shiki';
 
 import {
   DATA_BLOCK_LANGUAGES,
+  DATA_BLOCK_SYNTAX_GUIDE,
+  type DataBlockLanguage,
   isDataBlockLanguage,
   parseDataBlock,
-} from '@/entities/editor-core/model/data-blocks';
-import { DATA_BLOCK_SYNTAX_GUIDE } from '@/entities/editor-core/model/data-blocks/syntax-guide';
-import type { DataBlockLanguage } from '@/entities/editor-core/model/data-blocks/types';
-import { validateDataBlocks } from '@/entities/editor-core/model/data-blocks/validate-data-blocks';
+  validateDataBlocks,
+} from '@/entities/data-block';
 
 const lines = (...values: string[]) => values.join('\n');
 
@@ -219,6 +219,35 @@ describe('steps, flow, and compare', () => {
       ['1. x', '## A', '1. x', '## B', '1. y'],
       '1: expected "## Column name" before the first item',
     ],
+  ])('Under a %s block %j, the parser must report %s', (language, body, message) => {
+    expect(parseErrors(language, ...body)).toEqual([message]);
+  });
+});
+
+describe('bars and trend', () => {
+  it('Under separators, decimals, times, and missing values, the parser must read each row', () => {
+    expect(parseOk('trend', 'unit: 건', '09:00: 1,204.5', '10:00: -', '! 11:00: -3')).toMatchObject(
+      {
+        rows: [
+          { displayValue: '1,204.5', label: '09:00', value: 1204.5 },
+          { label: '10:00', value: null },
+          { isFocus: true, label: '11:00', value: -3 },
+        ],
+        unit: '건',
+      },
+    );
+  });
+
+  it.each<[DataBlockLanguage, string[], string]>([
+    [
+      'bars',
+      ['A: 1', 'B: 5%'],
+      '2: expected "label: number", with "-" for a missing value and the unit in "unit:"',
+    ],
+    ['bars', ['A: 1', 'B: -2'], '2: bars start at 0, use "trend" for negative numbers'],
+    ['bars', ['A: 1', 'B: 2', '! C: -'], '3: a missing value cannot be the highlighted row'],
+    ['trend', ['A: 1', 'B: -'], '1: at least 2 rows need a number'],
+    ['trend', ['A: 1'], '1: 1 rows, a trend block needs 2 to 20'],
   ])('Under a %s block %j, the parser must report %s', (language, body, message) => {
     expect(parseErrors(language, ...body)).toEqual([message]);
   });

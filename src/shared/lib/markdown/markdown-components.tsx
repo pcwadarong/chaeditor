@@ -9,9 +9,10 @@ import React, {
 import type { Components } from 'react-markdown';
 import { cx } from 'styled-system/css';
 
+import { isDataBlockLanguage, parseDataBlock } from '@/entities/data-block';
+import { MarkdownDataBlock, MarkdownDataBlockErrors } from '@/entities/data-block/ui/data-block';
 import type { MarkdownRendererHostAdapters } from '@/entities/editor-core';
 import type { MarkdownImageViewerItem } from '@/entities/editor-core/model/collect-markdown-images';
-import { isDataBlockLanguage, parseDataBlock } from '@/entities/editor-core/model/data-blocks';
 import {
   getLinkText,
   getMarkdownLinkRenderMode,
@@ -51,10 +52,6 @@ import {
   markdownUnorderedListClass,
 } from '@/shared/lib/markdown/markdown-styles.panda';
 import { normalizeHttpUrl } from '@/shared/lib/url/normalize-http-url';
-import {
-  MarkdownDataBlock,
-  MarkdownDataBlockErrors,
-} from '@/shared/ui/markdown/data-blocks/data-block';
 import { LinkEmbedCard } from '@/shared/ui/markdown/link-embed-card';
 import { MarkdownImage } from '@/shared/ui/markdown/markdown-image';
 import { MarkdownMath } from '@/shared/ui/markdown/markdown-math';

@@ -105,11 +105,13 @@ Payment provider --> Order server: Reservation id
 ```
 ````
 
-| Block           | What it answers               |
-| --------------- | ----------------------------- |
-| `sequence`      | who sends what to whom        |
-| `steps`, `flow` | what happens in which order   |
-| `compare`       | how two or three paths differ |
+| Block           | What it answers                    |
+| --------------- | ---------------------------------- |
+| `sequence`      | who sends what to whom             |
+| `steps`, `flow` | what happens in which order        |
+| `compare`       | how two or three paths differ      |
+| `bars`          | which amounts are bigger           |
+| `trend`         | which way a number moves over time |
 
 Blocks use your theme color. Add `color: green` at the top of a block to pick another: red, orange, yellow, green, blue, purple, or gray.
 

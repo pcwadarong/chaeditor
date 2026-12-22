@@ -74,23 +74,6 @@ export const stepsCircleClass = css({
   },
 });
 
-export const itemTextClass = css({
-  alignSelf: 'center',
-  '@container (min-width: 32rem)': {
-    mt: '[var(--data-block-text-offset, 0)]',
-  },
-});
-
-export const itemTitleClass = css({
-  fontWeight: 'bold',
-});
-
-export const itemDescriptionClass = css({
-  mt: '1',
-  color: 'textSubtle',
-  fontSize: 'sm',
-});
-
 export const stepsLoopClass = css({
   display: 'flex',
   alignItems: 'baseline',

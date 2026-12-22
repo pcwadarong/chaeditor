@@ -2,8 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { renderToReadableStream } from 'react-dom/server';
 
-import { DATA_BLOCK_LANGUAGES } from '@/entities/editor-core/model/data-blocks';
-import { DATA_BLOCK_SYNTAX_GUIDE } from '@/entities/editor-core/model/data-blocks/syntax-guide';
+import { DATA_BLOCK_LANGUAGES, DATA_BLOCK_SYNTAX_GUIDE } from '@/entities/data-block';
 import { MarkdownRenderer } from '@/shared/ui/markdown/markdown-renderer';
 import { MarkdownEditor } from '@/widgets/editor';
 
@@ -95,6 +94,25 @@ describe('data blocks', () => {
     expect(screen.getByLabelText('Code block: steps')).toHaveTextContent(
       '1. Collect 3. Pick <b>one</b>',
     );
+  });
+
+  it('Under a missing value, trend must leave a gap and name it instead of drawing 0', async () => {
+    const body = await renderServer(
+      fence('trend', 'unit: %', 'Mon: 1', 'Tue: 2', 'Wed: -', 'Thu: 4', 'Fri: 5'),
+    );
+
+    expect(screen.getByRole('img')).toHaveAccessibleName(
+      'Mon: 1%, Tue: 2%, Wed: -, Thu: 4%, Fri: 5%',
+    );
+    expect(body.querySelectorAll('polyline')).toHaveLength(2);
+  });
+
+  it('Under values on both sides of 0, trend must mark 0 on the axis', async () => {
+    await renderServer(fence('trend', 'May: 420', 'Jun: -60', 'Jul: -210', 'Aug: 380'));
+    expect(screen.getByText('0')).toBeInTheDocument();
+
+    await renderServer(fence('trend', 'May: 420', 'Jun: 60', 'Jul: 210', 'Aug: 380'));
+    expect(screen.queryByText('0')).not.toBeInTheDocument();
   });
 
   it('Under other code fences, the output must not change', async () => {

@@ -1,25 +1,13 @@
 import React, { type CSSProperties } from 'react';
 
-import type { NumberedItem, StepsBlock } from '@/entities/editor-core/model/data-blocks/types';
+import type { StepsBlock } from '@/entities/data-block/blocks/steps/definition';
 import {
-  itemDescriptionClass,
-  itemTextClass,
-  itemTitleClass,
   stepsCircleClass,
   stepsItemClass,
   stepsListClass,
   stepsLoopClass,
-} from '@/shared/ui/markdown/data-blocks/steps-block.panda';
-
-/**
- * Title and description shared by `steps` and `compare` items.
- */
-export const NumberedItemText = ({ item }: { item: NumberedItem }) => (
-  <div className={itemTextClass}>
-    <p className={itemTitleClass}>{item.title}</p>
-    {item.description ? <p className={itemDescriptionClass}>{item.description}</p> : null}
-  </div>
-);
+} from '@/entities/data-block/blocks/steps/view.panda';
+import { NumberedItemText } from '@/entities/data-block/ui/numbered-item-text';
 
 /**
  * Renders an ordered process, with an optional line that says it loops back to the start.

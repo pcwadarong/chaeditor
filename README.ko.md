@@ -104,6 +104,8 @@ actors: 구매자, 주문 서버, 결제사
 | `sequence`      | 누가 누구에게 무엇을 보내나    |
 | `steps`, `flow` | 어떤 순서로 진행되나           |
 | `compare`       | 두세 가지 경로가 어떻게 다른가 |
+| `bars`          | 어느 쪽이 얼마나 더 큰가       |
+| `trend`         | 숫자가 어느 방향으로 움직이나  |
 
 블록은 테마 색을 따라요. 다른 색을 쓰려면 블록 맨 위에 `color: green`처럼 적어요. red, orange, yellow, green, blue, purple, gray 중에서 고를 수 있어요.
 

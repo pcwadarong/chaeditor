@@ -1,10 +1,9 @@
 import type {
-  DataBlock,
   DataBlockError,
   DataBlockMeta,
-  DataBlockParseResult,
   NumberedItem,
-} from '@/entities/editor-core/model/data-blocks/types';
+  ParseResult,
+} from '@/entities/data-block/model/types';
 import { markdownColorPresets } from '@/shared/lib/markdown/markdown-color-presets';
 
 const MAX_LABEL_LENGTH = 120;
@@ -35,13 +34,18 @@ const headerPattern = /^([a-z]+):\s*(.*)$/;
 /**
  * Reports a label over the shared length limit.
  */
-export const checkLabelLength = (value: string, line: number, errors: DataBlockError[]) => {
+export const checkLabelLength = (
+  value: string,
+  line: number,
+  errors: DataBlockError[],
+  maxLength = MAX_LABEL_LENGTH,
+) => {
   const length = Array.from(value).length;
 
-  if (length > MAX_LABEL_LENGTH) {
+  if (length > maxLength) {
     errors.push({
       line,
-      message: `text is ${length} characters long, the limit is ${MAX_LABEL_LENGTH}`,
+      message: `text is ${length} characters long, the limit is ${maxLength}`,
     });
   }
 };
@@ -171,10 +175,10 @@ export const parseNumberedItem = ({
 /**
  * Returns the block only when every line parsed, so a reader never sees a partial diagram.
  */
-export const toParseResult = <TBlock extends DataBlock>(
+export const toParseResult = <TBlock>(
   block: TBlock,
   errors: DataBlockError[],
-): DataBlockParseResult<TBlock> =>
+): ParseResult<TBlock> =>
   errors.length > 0
     ? { errors: [...errors].sort((left, right) => left.line - right.line), ok: false }
     : { block, ok: true };

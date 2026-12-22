@@ -2,11 +2,17 @@ import {
   checkLabelLength,
   readDataBlockSource,
   toParseResult,
-} from '@/entities/editor-core/model/data-blocks/read-source';
+} from '@/entities/data-block/model/read-source';
 import type {
-  DataBlockParseResult,
-  FlowBlock,
-} from '@/entities/editor-core/model/data-blocks/types';
+  DataBlockDefinition,
+  DataBlockMeta,
+  ParseResult,
+} from '@/entities/data-block/model/types';
+
+export type FlowBlock = DataBlockMeta & {
+  stages: string[];
+  type: 'flow';
+};
 
 const MIN_STAGES = 2;
 const MAX_STAGES = 7;
@@ -14,7 +20,7 @@ const MAX_STAGES = 7;
 /**
  * Parses a `flow` block: one line of stage names joined by `->`.
  */
-export const parseFlow = (body: string): DataBlockParseResult<FlowBlock> => {
+const parseFlow = (body: string): ParseResult<FlowBlock> => {
   const { errors, lines, meta } = readDataBlockSource({ body });
   const stages = (lines[0]?.text ?? '').split(/\s+->\s+/).map(stage => stage.trim());
 
@@ -44,4 +50,15 @@ export const parseFlow = (body: string): DataBlockParseResult<FlowBlock> => {
   }
 
   return toParseResult({ ...meta, stages, type: 'flow' }, errors);
+};
+
+export const flowDefinition: DataBlockDefinition<FlowBlock> = {
+  language: 'flow',
+  question: 'What are the stage names, in order?',
+  guide: `\`\`\`flow
+Browse -> Move in -> Live -> Move out -> Browse again
+\`\`\`
+
+- One line, 2 to 7 stages joined by \` -> \`. Use \`steps\` when a stage needs a description.`,
+  parse: parseFlow,
 };

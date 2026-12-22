@@ -2,12 +2,34 @@ import {
   checkLabelLength,
   readDataBlockSource,
   toParseResult,
-} from '@/entities/editor-core/model/data-blocks/read-source';
+} from '@/entities/data-block/model/read-source';
 import type {
+  DataBlockDefinition,
   DataBlockError,
-  DataBlockParseResult,
-  SequenceBlock,
-} from '@/entities/editor-core/model/data-blocks/types';
+  DataBlockMeta,
+  ParseResult,
+} from '@/entities/data-block/model/types';
+
+export type SequenceMessage = {
+  from: string;
+  isFocus: boolean;
+  isResponse: boolean;
+  label: string;
+  to: string;
+  type: 'message';
+};
+
+export type SequenceNote = {
+  actor: string;
+  lines: { isFocus: boolean; text: string }[];
+  type: 'note';
+};
+
+export type SequenceBlock = DataBlockMeta & {
+  actors: string[];
+  steps: (SequenceMessage | SequenceNote)[];
+  type: 'sequence';
+};
 
 const MIN_ACTORS = 2;
 const MAX_ACTORS = 5;
@@ -37,7 +59,7 @@ const parseActorList = (value: string, line: number, errors: DataBlockError[]) =
 /**
  * Parses a `sequence` block: who sends what to whom.
  */
-export const parseSequence = (body: string): DataBlockParseResult<SequenceBlock> => {
+const parseSequence = (body: string): ParseResult<SequenceBlock> => {
   const { describeUnexpectedLine, errors, headers, lines, meta } = readDataBlockSource({
     body,
     headerKeys: ['actors'],
@@ -133,4 +155,25 @@ export const parseSequence = (body: string): DataBlockParseResult<SequenceBlock>
   }
 
   return toParseResult({ ...meta, actors, steps, type: 'sequence' }, errors);
+};
+
+export const sequenceDefinition: DataBlockDefinition<SequenceBlock> = {
+  language: 'sequence',
+  question: 'Who sends what to whom?',
+  guide: `\`\`\`sequence
+title: The order server checks stock and reserves payment
+actors: Customer, Order server, Payment provider
+Customer -> Order server: Place order with saved card
+Order server: Re-check stock and price
+Order server -> Payment provider: Reserve amount
+Payment provider --> Order server: Reservation id
+! Order server: Save order only if reservation succeeded
+Order server --> Customer: Order confirmed or card error
+\`\`\`
+
+- \`A -> B: label\` is a request. \`A --> B: label\` is a response. No other arrow works.
+- \`A: text\` is a note on A. Use it for what A does alone. \`A -> A\` is an error.
+- \`actors:\` sets the column order, 2 to 5 names separated by commas. Every name must be used at least once, spelled the same way.
+- Actor names cannot contain \`:\`, \`->\`, or a comma. Labels can contain anything.`,
+  parse: parseSequence,
 };
