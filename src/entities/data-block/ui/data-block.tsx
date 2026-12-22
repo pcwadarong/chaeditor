@@ -1,9 +1,11 @@
 import React, { type ComponentType, type CSSProperties } from 'react';
 
+import { BarsBlockView } from '@/entities/data-block/blocks/bars/view';
 import { CompareBlockView } from '@/entities/data-block/blocks/compare/view';
 import { FlowBlockView } from '@/entities/data-block/blocks/flow/view';
 import { SequenceBlockView } from '@/entities/data-block/blocks/sequence/view';
 import { StepsBlockView } from '@/entities/data-block/blocks/steps/view';
+import { TrendBlockView } from '@/entities/data-block/blocks/trend/view';
 import type { DataBlock, DataBlockLanguage } from '@/entities/data-block/model/registry';
 import type { DataBlockError } from '@/entities/data-block/model/types';
 import {
@@ -18,10 +20,12 @@ const dataBlockViews: {
     block: Extract<DataBlock, { type: TLanguage }>;
   }>;
 } = {
+  bars: BarsBlockView,
   compare: CompareBlockView,
   flow: FlowBlockView,
   sequence: SequenceBlockView,
   steps: StepsBlockView,
+  trend: TrendBlockView,
 };
 
 /**

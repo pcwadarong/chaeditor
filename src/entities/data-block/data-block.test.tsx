@@ -96,6 +96,25 @@ describe('data blocks', () => {
     );
   });
 
+  it('Under a missing value, trend must leave a gap and name it instead of drawing 0', async () => {
+    const body = await renderServer(
+      fence('trend', 'unit: %', 'Mon: 1', 'Tue: 2', 'Wed: -', 'Thu: 4', 'Fri: 5'),
+    );
+
+    expect(screen.getByRole('img')).toHaveAccessibleName(
+      'Mon: 1%, Tue: 2%, Wed: -, Thu: 4%, Fri: 5%',
+    );
+    expect(body.querySelectorAll('polyline')).toHaveLength(2);
+  });
+
+  it('Under values on both sides of 0, trend must mark 0 on the axis', async () => {
+    await renderServer(fence('trend', 'May: 420', 'Jun: -60', 'Jul: -210', 'Aug: 380'));
+    expect(screen.getByText('0')).toBeInTheDocument();
+
+    await renderServer(fence('trend', 'May: 420', 'Jun: 60', 'Jul: 210', 'Aug: 380'));
+    expect(screen.queryByText('0')).not.toBeInTheDocument();
+  });
+
   it('Under other code fences, the output must not change', async () => {
     const body = await renderServer(fence('ts', 'const steps = 1;'));
 

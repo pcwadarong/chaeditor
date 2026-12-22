@@ -224,6 +224,35 @@ describe('steps, flow, and compare', () => {
   });
 });
 
+describe('bars and trend', () => {
+  it('Under separators, decimals, times, and missing values, the parser must read each row', () => {
+    expect(parseOk('trend', 'unit: 건', '09:00: 1,204.5', '10:00: -', '! 11:00: -3')).toMatchObject(
+      {
+        rows: [
+          { displayValue: '1,204.5', label: '09:00', value: 1204.5 },
+          { label: '10:00', value: null },
+          { isFocus: true, label: '11:00', value: -3 },
+        ],
+        unit: '건',
+      },
+    );
+  });
+
+  it.each<[DataBlockLanguage, string[], string]>([
+    [
+      'bars',
+      ['A: 1', 'B: 5%'],
+      '2: expected "label: number", with "-" for a missing value and the unit in "unit:"',
+    ],
+    ['bars', ['A: 1', 'B: -2'], '2: bars start at 0, use "trend" for negative numbers'],
+    ['bars', ['A: 1', 'B: 2', '! C: -'], '3: a missing value cannot be the highlighted row'],
+    ['trend', ['A: 1', 'B: -'], '1: at least 2 rows need a number'],
+    ['trend', ['A: 1'], '1: 1 rows, a trend block needs 2 to 20'],
+  ])('Under a %s block %j, the parser must report %s', (language, body, message) => {
+    expect(parseErrors(language, ...body)).toEqual([message]);
+  });
+});
+
 describe('validateDataBlocks', () => {
   it('Under broken blocks, validateDataBlocks must report lines of the whole document', () => {
     const markdown = lines(

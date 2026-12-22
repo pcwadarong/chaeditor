@@ -34,13 +34,18 @@ const headerPattern = /^([a-z]+):\s*(.*)$/;
 /**
  * Reports a label over the shared length limit.
  */
-export const checkLabelLength = (value: string, line: number, errors: DataBlockError[]) => {
+export const checkLabelLength = (
+  value: string,
+  line: number,
+  errors: DataBlockError[],
+  maxLength = MAX_LABEL_LENGTH,
+) => {
   const length = Array.from(value).length;
 
-  if (length > MAX_LABEL_LENGTH) {
+  if (length > maxLength) {
     errors.push({
       line,
-      message: `text is ${length} characters long, the limit is ${MAX_LABEL_LENGTH}`,
+      message: `text is ${length} characters long, the limit is ${maxLength}`,
     });
   }
 };
