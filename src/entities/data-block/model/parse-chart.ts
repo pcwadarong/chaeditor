@@ -51,6 +51,24 @@ const MISSING_VALUE = '-';
 const rowPattern = /^(.+):\s*(\S.*)$/;
 const numberPattern = /^-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
 
+const isCellText = (text: string) => text === MISSING_VALUE || numberPattern.test(text);
+
+/**
+ * Rejects a `note:` that looks like data. Read as the note, a row labeled "note" would vanish from
+ * the block without an error.
+ */
+export const checkNote = (
+  note: { line: number; value: string } | undefined,
+  errors: DataBlockError[],
+) => {
+  if (!note || (!note.value.includes('|') && !isCellText(note.value))) return;
+
+  errors.push({
+    line: note.line,
+    message: '"note:" is the text under the block and cannot be data, use another label',
+  });
+};
+
 const parseSeries = (
   header: { line: number; value: string } | undefined,
   maxSeries: number,
@@ -117,7 +135,7 @@ export const readChart = <TType extends string, TLayout extends string = never>(
     const label = rawLabel?.trim();
     const values = rawValues.split('|').map(value => value.trim());
 
-    if (!label || values.some(value => value !== MISSING_VALUE && !numberPattern.test(value))) {
+    if (!label || !values.every(isCellText)) {
       errors.push({
         line: number,
         message: describeUnexpectedLine(
@@ -165,17 +183,7 @@ export const readChart = <TType extends string, TLayout extends string = never>(
     rows.push({ cells, isFocus, label, line: number });
   });
 
-  // Read as a note, a row labeled "note" would vanish from the chart without a word.
-  if (
-    headers.note &&
-    lines[0]?.number < headers.note.line &&
-    numberPattern.test(headers.note.value)
-  ) {
-    errors.push({
-      line: headers.note.line,
-      message: '"note:" is the text under the chart, use another label for a number',
-    });
-  }
+  checkNote(headers.note, errors);
   if (headers.unit) {
     checkLabelLength(headers.unit.value, headers.unit.line, errors, MAX_UNIT_LENGTH);
   }

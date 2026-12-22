@@ -8,6 +8,7 @@ import {
   parseDataBlock,
   validateDataBlocks,
 } from '@/entities/data-block';
+import { sumCells } from '@/entities/data-block/ui/chart-format';
 
 const lines = (...values: string[]) => values.join('\n');
 
@@ -348,15 +349,27 @@ describe('charts with several numbers', () => {
     expect(parseErrors('share', 'unit: %', 'A: 33.3', 'B: 33.3', 'C: 33.3')).toEqual([]);
   });
 
-  it('Under a note after the rows, charts must read it as the note but reject a number', () => {
+  it('Under a note after the rows, charts must read it as the note', () => {
     expect(parseOk('share', 'A: 1', 'B: 2', 'note: One answer each')).toMatchObject({
       note: 'One answer each',
       rows: [{ label: 'A' }, { label: 'B' }],
     });
-    expect(parseErrors('bars', 'A: 1', 'B: 2', 'note: 3')).toEqual([
-      '3: "note:" is the text under the chart, use another label for a number',
-    ]);
   });
+
+  it.each<[DataBlockLanguage, string[]]>([
+    ['bars', ['A: 1', 'B: 2', 'note: 3']],
+    ['bars', ['A: 1', 'B: 2', 'note: -']],
+    ['trend', ['A: 1', 'B: 2', 'note: 1,204.5']],
+    ['bars', ['series: X, Y', 'A: 1 | 2', 'note: 5 | 6']],
+    ['stats', ['A: 1', 'B: 2', 'note: 860 | was 1,240']],
+  ])(
+    'Under a %s row labeled "note" in %j, the parser must not drop it silently',
+    (language, body) => {
+      expect(parseErrors(language, ...body)).toContain(
+        `${body.length}: "note:" is the text under the block and cannot be data, use another label`,
+      );
+    },
+  );
 
   it('Under times in a stats line, the parser must keep their colons', () => {
     expect(
@@ -367,6 +380,27 @@ describe('charts with several numbers', () => {
         { label: '09:00 orders', value: '12' },
         { label: '문의', value: '860건' },
       ],
+    });
+  });
+});
+
+describe('sumCells', () => {
+  it.each([
+    [['100000000000000', '0.01'], '100000000000000.01'],
+    [['0.1', '0.2'], '0.3'],
+    [['1,234,567.89', '0.01'], '1,234,567.90'],
+    [['900', '200'], '1,100'],
+    [['1200', '900.5'], '2100.5'],
+    [['0', '0'], '0'],
+  ])('Under %j, the total must be exactly %s', (values, total) => {
+    const cells = values.map(displayValue => ({
+      displayValue,
+      value: Number(displayValue.replaceAll(',', '')),
+    }));
+
+    expect(sumCells(cells)).toEqual({
+      displayValue: total,
+      value: Number(total.replaceAll(',', '')),
     });
   });
 });

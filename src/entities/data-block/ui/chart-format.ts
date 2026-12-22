@@ -13,24 +13,31 @@ export const formatChartValue = ({ displayValue, value }: ChartCell, unit?: stri
 /**
  * Adds numbers up and writes the total the way the author wrote the parts: the same number of
  * decimals, and thousands separators unless a part goes without them.
+ *
+ * Adds whole numbers without their decimal point, because floating point can print a wrong total.
  */
 export const sumCells = (cells: ChartCell[]): ChartCell & { value: number } => {
-  const decimals = Math.max(
-    ...cells.map(({ displayValue }) => displayValue.split('.')[1]?.length ?? 0),
-  );
-  const total = cells.reduce((sum, { value }) => sum + (value ?? 0), 0);
-  const value = Number(total.toFixed(decimals));
-  const useGrouping = !cells.some(
-    cell => (cell.value ?? 0) >= 1000 && !cell.displayValue.includes(','),
+  const parts = cells
+    .filter(({ value }) => value !== null)
+    .map(({ displayValue }) => displayValue.replaceAll(',', '').split('.'));
+  const decimals = Math.max(0, ...parts.map(([, fraction = '']) => fraction.length));
+  const digits = parts
+    .reduce(
+      (sum, [integer, fraction = '']) => sum + BigInt(integer + fraction.padEnd(decimals, '0')),
+      BigInt(0),
+    )
+    .toString()
+    .padStart(decimals + 1, '0');
+  const integer = digits.slice(0, digits.length - decimals);
+  const fraction = decimals > 0 ? `.${digits.slice(-decimals)}` : '';
+  const hasPlainThousands = cells.some(
+    ({ displayValue, value }) => (value ?? 0) >= 1000 && !displayValue.includes(','),
   );
 
   return {
-    displayValue: value.toLocaleString('en-US', {
-      maximumFractionDigits: decimals,
-      minimumFractionDigits: decimals,
-      useGrouping,
-    }),
-    value,
+    displayValue:
+      (hasPlainThousands ? integer : integer.replace(/\B(?=(?:\d{3})+$)/g, ',')) + fraction,
+    value: Number(integer + fraction),
   };
 };
 

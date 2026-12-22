@@ -89,7 +89,7 @@ Q4: 60 | 92
 
 - Each line is \`label: number\`, 2 to 20 lines. Write only the number, up to 15 digits. The unit goes in \`unit:\`, up to 12 characters.
 - Write \`-\` for a missing value. Never write 0 for it.
-- \`note:\` is shown under the chart. Use it for the period, what the numbers count, and a period that is not over yet. It can also be the last line.
+- \`note:\` is shown under the chart. Use it for the period, what the numbers count, and a period that is not over yet. It can also be the last line. It is text only, without \`|\`.
 - Put the largest first, unless the labels have an order of their own, such as months or age groups.
 - \`layout: column\` stands the bars up, up to 12 lines. Use it when the labels are short and in time order. Bars lie down without it.
 - \`series: A, B\` draws 2 or 3 bars per label, and each line has one number per name: \`label: number | number\`. All of them must measure the same thing in the same unit. For two different measures, write a Markdown table.

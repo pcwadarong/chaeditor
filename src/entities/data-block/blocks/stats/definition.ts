@@ -1,3 +1,4 @@
+import { checkNote } from '@/entities/data-block/model/parse-chart';
 import {
   checkLabelLength,
   readDataBlockSource,
@@ -52,6 +53,7 @@ const parseStats = (body: string): ParseResult<StatsBlock> => {
     items.push({ description: description || undefined, isFocus, label: label.trim(), value });
   });
 
+  checkNote(headers.note, errors);
   if (lines.length > 0 && (lines.length < MIN_ITEMS || lines.length > MAX_ITEMS)) {
     errors.push({
       line: lines[0].number,
