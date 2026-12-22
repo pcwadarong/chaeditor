@@ -1,11 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import React from 'react';
 import { MarkdownHooks } from 'react-markdown';
+import { cx } from 'styled-system/css';
 
 import { collectMarkdownImages } from '@/entities/editor-core/model/collect-markdown-images';
 import { getMarkdownOptions } from '@/shared/lib/markdown/markdown-config';
-import { markdownBodyClass } from '@/shared/lib/markdown/markdown-styles.panda';
+import {
+  markdownBodyClass,
+  markdownNumberedHeadingsClass,
+} from '@/shared/lib/markdown/markdown-styles.panda';
 import { renderRichMarkdown } from '@/shared/lib/markdown/rich-markdown';
+import { dataBlocksMarkdown } from '@/stories/support/data-blocks-markdown';
 import { createStorybookAdapterSet } from '@/stories/support/storybook-adapters';
 import { rendererPackageUsageSnippet } from '@/stories/support/storybook-code-snippets';
 import { StorybookGuideList, StorybookPageHeader } from '@/stories/support/storybook-docs';
@@ -19,9 +24,13 @@ import {
 
 type MarkdownRendererReferenceProps = {
   markdown: string;
+  numberedHeadings?: boolean;
 };
 
-const MarkdownRendererReference = ({ markdown }: MarkdownRendererReferenceProps) => {
+const MarkdownRendererReference = ({
+  markdown,
+  numberedHeadings = false,
+}: MarkdownRendererReferenceProps) => {
   const adapters = React.useMemo(() => createStorybookAdapterSet('full'), []);
   const markdownOptions = React.useMemo(
     () =>
@@ -71,7 +80,7 @@ const MarkdownRendererReference = ({ markdown }: MarkdownRendererReferenceProps)
           eyebrow="Rendered surface"
           title="Rendered markdown output"
         >
-          <div className={markdownBodyClass}>
+          <div className={cx(markdownBodyClass, numberedHeadings && markdownNumberedHeadingsClass)}>
             {renderRichMarkdown({
               adapters,
               markdown,
@@ -142,5 +151,16 @@ export const SiteEmbeds: Story = {
       '## YouTube',
       '<Video provider="youtube" id="dQw4w9WgXcQ" />',
     ].join('\n\n'),
+  },
+};
+
+/**
+ * Every data block in Korean and English, one broken block, and the readable-document styles
+ * (numbered sections, key sentence, zebra table). Check it at 390px and 1280px, light and dark.
+ */
+export const DataBlocks: Story = {
+  args: {
+    markdown: dataBlocksMarkdown,
+    numberedHeadings: true,
   },
 };

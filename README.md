@@ -92,6 +92,36 @@ const Example = () => {
 
 Then follow [Integrating chaeditor in Next.js](https://github.com/pcwadarong/chaeditor/wiki/Next.js에서-chaeditor-붙이기) to create the expected host routes and verify the real app flow.
 
+## Data Blocks
+
+Write a fenced block with one item per line and `chaeditor` draws it as a diagram. In viewers that do not support it, the block stays readable as plain text.
+
+````md
+```sequence
+actors: Customer, Order server, Payment provider
+Customer -> Order server: Place order
+! Order server -> Payment provider: Reserve amount
+Payment provider --> Order server: Reservation id
+```
+````
+
+| Block           | What it answers               |
+| --------------- | ----------------------------- |
+| `sequence`      | who sends what to whom        |
+| `steps`, `flow` | what happens in which order   |
+| `compare`       | how two or three paths differ |
+
+Blocks use your theme color. Add `color: green` at the top of a block to pick another: red, orange, yellow, green, blue, purple, or gray.
+
+To let a model write them, put the syntax guide in its prompt and check the result before saving:
+
+```ts
+import { DATA_BLOCK_SYNTAX_GUIDE, validateDataBlocks } from 'chaeditor/core';
+
+const errors = validateDataBlocks(markdown);
+// [{ language: 'steps', line: 12, message: 'expected number 2, found 3' }]
+```
+
 ## Host Adapter Checklist
 
 `chaeditor` keeps upload logic, link preview data, and framework-specific rendering out of the package — those belong to your app.

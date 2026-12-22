@@ -11,6 +11,7 @@ import { cx } from 'styled-system/css';
 
 import type { MarkdownRendererHostAdapters } from '@/entities/editor-core';
 import type { MarkdownImageViewerItem } from '@/entities/editor-core/model/collect-markdown-images';
+import { isDataBlockLanguage, parseDataBlock } from '@/entities/editor-core/model/data-blocks';
 import {
   getLinkText,
   getMarkdownLinkRenderMode,
@@ -50,6 +51,10 @@ import {
   markdownUnorderedListClass,
 } from '@/shared/lib/markdown/markdown-styles.panda';
 import { normalizeHttpUrl } from '@/shared/lib/url/normalize-http-url';
+import {
+  MarkdownDataBlock,
+  MarkdownDataBlockErrors,
+} from '@/shared/ui/markdown/data-blocks/data-block';
 import { LinkEmbedCard } from '@/shared/ui/markdown/link-embed-card';
 import { MarkdownImage } from '@/shared/ui/markdown/markdown-image';
 import { MarkdownMath } from '@/shared/ui/markdown/markdown-math';
@@ -387,10 +392,20 @@ export const createMarkdownComponents = ({
         {children}
       </p>
     ),
-    pre: ({ children, className, ...props }) =>
-      getCodeBlockLanguage(children) === 'mermaid' ? (
-        <MarkdownMermaid chart={getCodeBlockText(children).trim()} />
-      ) : (
+    pre: ({ children, className, ...props }) => {
+      const language = getCodeBlockLanguage(children);
+
+      if (language === 'mermaid') {
+        return <MarkdownMermaid chart={getCodeBlockText(children).trim()} />;
+      }
+
+      const dataBlock = isDataBlockLanguage(language)
+        ? parseDataBlock(language, getCodeBlockText(children))
+        : null;
+
+      if (dataBlock?.ok) return <MarkdownDataBlock block={dataBlock.block} />;
+
+      const codeBlock = (
         <div className={markdownCodeBlockFrameClass}>
           <div className={markdownCodeBlockHeaderClass}>
             <div aria-hidden className={markdownTrafficLightRowClass}>
@@ -398,7 +413,7 @@ export const createMarkdownComponents = ({
               <span className={cx(markdownTrafficLightClass, markdownTrafficLightYellowClass)} />
               <span className={cx(markdownTrafficLightClass, markdownTrafficLightGreenClass)} />
             </div>
-            <span className={markdownCodeBlockLanguageClass}>{getCodeBlockLanguage(children)}</span>
+            <span className={markdownCodeBlockLanguageClass}>{language}</span>
           </div>
           <pre
             aria-label={getCodeBlockAriaLabel(children)}
@@ -411,7 +426,17 @@ export const createMarkdownComponents = ({
             {children}
           </pre>
         </div>
-      ),
+      );
+
+      return dataBlock ? (
+        <>
+          <MarkdownDataBlockErrors errors={dataBlock.errors} language={language} />
+          {codeBlock}
+        </>
+      ) : (
+        codeBlock
+      );
+    },
     table: ({ children }) => (
       <div aria-label="Markdown table" className={markdownTableScrollClass} tabIndex={0}>
         <table className={markdownTableClass}>{children}</table>

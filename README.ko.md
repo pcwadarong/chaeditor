@@ -86,6 +86,36 @@ const Example = () => {
 
 여기까지 띄운 뒤에는 [Next.js에서 chaeditor 붙이기](https://github.com/pcwadarong/chaeditor/wiki/Next.js에서-chaeditor-붙이기)를 따라 route 파일과 검증 순서를 맞추면 됩니다.
 
+## 데이터 블록
+
+한 줄에 하나씩 적은 코드 블록을 `chaeditor`가 다이어그램으로 그려요. 지원하지 않는 뷰어에서도 원문 그대로 읽을 수 있어요.
+
+````md
+```sequence
+actors: 구매자, 주문 서버, 결제사
+구매자 -> 주문 서버: 주문하기
+! 주문 서버 -> 결제사: 결제 금액 예약
+결제사 --> 주문 서버: 예약 번호
+```
+````
+
+| 블록            | 답하는 질문                    |
+| --------------- | ------------------------------ |
+| `sequence`      | 누가 누구에게 무엇을 보내나    |
+| `steps`, `flow` | 어떤 순서로 진행되나           |
+| `compare`       | 두세 가지 경로가 어떻게 다른가 |
+
+블록은 테마 색을 따라요. 다른 색을 쓰려면 블록 맨 위에 `color: green`처럼 적어요. red, orange, yellow, green, blue, purple, gray 중에서 고를 수 있어요.
+
+AI에게 쓰게 할 때는 문법 안내를 프롬프트에 넣고, 저장하기 전에 결과를 검사해요.
+
+```ts
+import { DATA_BLOCK_SYNTAX_GUIDE, validateDataBlocks } from 'chaeditor/core';
+
+const errors = validateDataBlocks(markdown);
+// [{ language: 'steps', line: 12, message: 'expected number 2, found 3' }]
+```
+
 ## Host Adapter 체크리스트
 
 `chaeditor`는 업로드, 링크 미리보기 데이터, 이미지 렌더링 같은 연결 코드를 패키지 안에 두지 않습니다.
