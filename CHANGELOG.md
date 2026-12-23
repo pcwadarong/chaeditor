@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
 ### Added
 
 - `<Embed>` syntax for CodePen, Figma, and Behance. Only ids are stored; the
@@ -89,5 +91,6 @@ Releases `0.1.0` through `0.1.4` predate this changelog. See the
 [commit history](https://github.com/pcwadarong/chaeditor/commits/main) for
 their details.
 
-[Unreleased]: https://github.com/pcwadarong/chaeditor/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/pcwadarong/chaeditor/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/pcwadarong/chaeditor/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/pcwadarong/chaeditor/compare/v0.1.4...v0.2.0
