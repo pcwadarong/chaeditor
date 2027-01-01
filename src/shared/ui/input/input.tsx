@@ -3,7 +3,7 @@ import { cva } from 'styled-system/css';
 
 import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import type { InputProps } from '@/shared/ui/primitive-registry/markdown-primitive-props';
-import { disabledFieldStyles, focusVisibleRingStyles } from '@/shared/ui/styles/primitive-theme';
+import { disabledFieldStyle, focusVisibleRingStyles } from '@/shared/ui/styles/primitive-theme';
 
 export type { InputProps };
 
@@ -44,6 +44,6 @@ const inputRecipe = cva({
       ...focusVisibleRingStyles,
       borderColor: 'primary',
     },
-    _disabled: disabledFieldStyles,
+    ...disabledFieldStyle,
   },
 });
