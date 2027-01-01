@@ -3,6 +3,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { cx } from 'styled-system/css';
 
+import type { MarkdownImageViewerLabels } from '@/entities/editor-core';
 import type { MarkdownImageViewerItem } from '@/entities/editor-core/model/collect-markdown-images';
 import { ChevronRightIcon } from '@/shared/ui/icons/app-icons';
 import {
@@ -24,6 +25,7 @@ import { MarkdownImage } from '@/shared/ui/markdown/markdown-image';
 
 export type MarkdownGalleryProps = {
   galleryId: string;
+  imageViewerLabels?: Partial<MarkdownImageViewerLabels>;
   items: MarkdownImageViewerItem[];
 };
 
@@ -107,7 +109,7 @@ const scrollToSlide = (container: HTMLElement, index: number) => {
 /**
  * Renders a markdown gallery block as a horizontal slider.
  */
-export const MarkdownGallery = ({ galleryId, items }: MarkdownGalleryProps) => {
+export const MarkdownGallery = ({ galleryId, imageViewerLabels, items }: MarkdownGalleryProps) => {
   const scopedViewerItems = createScopedViewerItems({
     galleryId,
     items,
@@ -174,6 +176,7 @@ export const MarkdownGallery = ({ galleryId, items }: MarkdownGalleryProps) => {
                 alt={item.alt}
                 className={galleryImageClass}
                 imageIndex={index}
+                imageViewerLabels={imageViewerLabels}
                 src={item.src}
                 viewerItems={scopedViewerItems}
               />
@@ -183,7 +186,7 @@ export const MarkdownGallery = ({ galleryId, items }: MarkdownGalleryProps) => {
         {scopedViewerItems.length > 1 && activeIndex > 0 ? (
           <>
             <button
-              aria-label="Previous image"
+              aria-label={imageViewerLabels?.previousAriaLabel ?? 'Previous image'}
               className={cx(galleryNavButtonClass, galleryPrevButtonClass)}
               onClick={() => {
                 const container = containerRef.current;
@@ -205,7 +208,7 @@ export const MarkdownGallery = ({ galleryId, items }: MarkdownGalleryProps) => {
         {scopedViewerItems.length > 1 && activeIndex < scopedViewerItems.length - 1 ? (
           <>
             <button
-              aria-label="Next image"
+              aria-label={imageViewerLabels?.nextAriaLabel ?? 'Next image'}
               className={cx(galleryNavButtonClass, galleryNextButtonClass)}
               onClick={() => {
                 const container = containerRef.current;

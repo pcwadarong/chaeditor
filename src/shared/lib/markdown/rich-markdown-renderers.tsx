@@ -76,7 +76,12 @@ export const createDefaultRichMarkdownRendererRegistry = (
     />
   ),
   gallery: ({ key, segment }) => (
-    <MarkdownGallery galleryId={key} items={segment.items} key={key} />
+    <MarkdownGallery
+      galleryId={key}
+      imageViewerLabels={adapters?.imageViewerLabels}
+      items={segment.items}
+      key={key}
+    />
   ),
   image: props => <MarkdownImage {...props} />,
   linkPreview: props => <LinkEmbedCard {...props} />,

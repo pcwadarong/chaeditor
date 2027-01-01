@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Korean labels in Mermaid flowcharts break between words.
 - An image used twice in a document, once inside a toggle or align block, opens
   at its own place in the viewer instead of at the first copy.
+- `imageViewerLabels` also applies to images and arrows inside a gallery.
 - Toolbar popovers stay inside the viewport. A long one scrolls or opens above
   its button instead of being cut off at the bottom.
 
@@ -128,6 +129,7 @@ Releases `0.1.0` through `0.1.4` predate this changelog. See the
 [commit history](https://github.com/pcwadarong/chaeditor/commits/main) for
 their details.
 
-[Unreleased]: https://github.com/pcwadarong/chaeditor/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/pcwadarong/chaeditor/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/pcwadarong/chaeditor/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/pcwadarong/chaeditor/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/pcwadarong/chaeditor/compare/v0.1.4...v0.2.0

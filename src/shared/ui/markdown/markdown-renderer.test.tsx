@@ -667,6 +667,18 @@ describe('MarkdownRenderer', () => {
     expect(viewerIds).toEqual(expected.map(index => `markdown-image-${index}`));
   });
 
+  it('Under host image viewer labels, MarkdownRenderer must use them inside a gallery too', async () => {
+    const element = await MarkdownRenderer({
+      adapters: { imageViewerLabels: { nextAriaLabel: 'Go on', openAriaLabel: 'Enlarge' } },
+      markdown: `:::gallery\n${image(1)}\n${image(2)}\n:::`,
+    });
+
+    render(element);
+
+    expect(screen.getAllByRole('button', { name: /Enlarge/ })).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Go on' })).toBeTruthy();
+  });
+
   it('Under host renderers, MarkdownRenderer must hand over each interactive part with its props', async () => {
     const element = await MarkdownRenderer({
       markdown: [
