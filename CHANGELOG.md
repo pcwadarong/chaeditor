@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   textarea keep their padding, when an app loads its own Panda CSS after
   `chaeditor/styles.css`. Elements had two classes for one property, so the
   later stylesheet decided which one applied.
+- An open spoiler stays readable after the pointer leaves it. Its text was
+  transparent again unless the host's CSS happened to fix the order.
+- In the image modal, the selected image has its highlight border, and the
+  dropzone highlights all four sides while a file is dragged over it.
 
 ## [0.4.0] - 2027-01-02
 

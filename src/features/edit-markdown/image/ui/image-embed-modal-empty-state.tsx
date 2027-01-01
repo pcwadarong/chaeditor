@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { css, cx } from 'styled-system/css';
+import { css } from 'styled-system/css';
 
 import { ImageIcon } from '@/shared/ui/icons/app-icons';
 import { useMarkdownPrimitives } from '@/shared/ui/primitive-registry/markdown-primitive-registry';
@@ -52,7 +52,7 @@ export const ImageEmbedModalEmptyState = ({
   return (
     <section className={emptyStateLayoutClass}>
       <label
-        className={cx(emptyStateClass, isDragActive ? emptyStateActiveClass : undefined)}
+        className={css(emptyStateStyle, isDragActive && emptyStateActiveStyle)}
         data-image-empty-dropzone
         onDragLeave={onDropzoneDragLeave}
         onDragOver={onDropzoneDragOver}
@@ -113,22 +113,16 @@ const fileInputClass = css({
   cursor: 'pointer',
 });
 
-const emptyStateClass = css({
+const emptyStateStyle = css.raw({
   position: 'relative',
   display: 'grid',
   placeItems: 'center',
   minHeight: '72',
   padding: '6',
   textAlign: 'center',
-  borderTopWidth: '1px',
-  borderTopStyle: 'solid',
-  borderTopColor: 'border',
-  borderBottomWidth: '1px',
-  borderBottomStyle: 'solid',
-  borderBottomColor: 'border',
   borderRadius: 'xl',
   borderWidth: '1px',
-  borderStyle: 'dashed',
+  borderStyle: '[solid dashed]',
   borderColor: 'border',
   backgroundColor: 'surfaceMuted',
   transition: '[background-color 160ms ease, border-color 160ms ease]',
@@ -140,7 +134,7 @@ const emptyStateClass = css({
   },
 });
 
-const emptyStateActiveClass = css({
+const emptyStateActiveStyle = css.raw({
   borderColor: 'primary',
   backgroundColor: 'surface',
 });

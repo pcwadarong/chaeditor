@@ -92,10 +92,10 @@ export const ImageEmbedModalEditor = ({
 
               return (
                 <div
-                  className={cx(
-                    rowListItemClass,
-                    isSelected ? rowListItemSelectedClass : undefined,
-                    hasDuplicateUrl ? rowListItemErrorClass : undefined,
+                  className={css(
+                    rowListItemStyle,
+                    isSelected && rowListItemSelectedStyle,
+                    hasDuplicateUrl && rowListItemErrorStyle,
                   )}
                   key={row.id}
                 >
@@ -332,7 +332,7 @@ const rowListStyle = css.raw({
   pr: '1',
 });
 
-const rowListItemClass = css({
+const rowListItemStyle = css.raw({
   position: 'relative',
   width: 'full',
   borderRadius: 'lg',
@@ -357,12 +357,12 @@ const rowListSelectButtonClass = css({
   textAlign: 'left',
 });
 
-const rowListItemSelectedClass = css({
+const rowListItemSelectedStyle = css.raw({
   borderColor: 'primary',
   backgroundColor: 'surfaceMuted',
 });
 
-const rowListItemErrorClass = css({
+const rowListItemErrorStyle = css.raw({
   borderColor: 'error',
 });
 

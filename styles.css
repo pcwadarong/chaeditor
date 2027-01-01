@@ -1621,8 +1621,8 @@
     place-items: center;
   }
 
-  .border-style_dashed {
-    border-style: dashed;
+  .border-style_\[solid_dashed\] {
+    border-style: solid dashed;
   }
 
   .trs_\[background-color_160ms_ease\,_border-color_160ms_ease\] {

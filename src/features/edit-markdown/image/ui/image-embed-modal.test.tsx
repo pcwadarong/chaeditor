@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import React from 'react';
 
 import { ImageEmbedModal } from '@/features/edit-markdown/image';
+import { findOverlappingClasses } from '@/shared/lib/test/find-overlapping-classes';
 
 vi.mock('@/shared/ui/modal/modal', () => ({
   Modal: ({
@@ -195,5 +196,27 @@ describe('ImageEmbedModal', () => {
       ]),
       mode: 'individual',
     });
+  });
+
+  it('Under a dragged file, ImageEmbedModal must highlight every side of the dropzone', () => {
+    const { dialog } = renderImageModal();
+    const dropzone = dialog.querySelector('[data-image-empty-dropzone]') as HTMLElement;
+
+    fireEvent.dragOver(dropzone);
+
+    expect(dropzone.className.split(' ').filter(name => /^bd-.*c_/.test(name))).toEqual([
+      'bd-c_primary',
+    ]);
+    expect(findOverlappingClasses(dropzone.className)).toEqual([]);
+  });
+
+  it('Under a selected image, ImageEmbedModal must highlight only its row', async () => {
+    const { dialog } = renderImageModal();
+    await addUrls(dialog, ['https://example.com/a.png', 'https://example.com/b.png']);
+
+    const rows = Array.from(dialog.querySelectorAll('[data-image-list] > div'));
+
+    expect(rows.map(row => findOverlappingClasses(row.className))).toEqual([[], []]);
+    expect(rows.map(row => row.classList.contains('bd-c_primary'))).toEqual([true, false]);
   });
 });
