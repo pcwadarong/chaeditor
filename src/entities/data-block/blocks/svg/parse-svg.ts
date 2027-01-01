@@ -7,7 +7,10 @@ export type SvgSourceElement = {
   tag: string;
 };
 
-type ParseSvgResult = { error: DataBlockError; ok: false } | { ok: true; root: SvgSourceElement };
+type ParseSvgResult =
+  | { error: DataBlockError; ok: false }
+  /** `lastLine` is the line the tag closes on. */
+  | { lastLine: number; ok: true; root: SvgSourceElement };
 
 const MAX_DEPTH = 30;
 // In order: what is skipped (comments, prolog, scripts, and styles), a closing tag, an opening tag
@@ -49,7 +52,8 @@ const describeBrokenTag = (rest: string) => {
 };
 
 /**
- * Reads one `<svg>` tag into plain objects. `firstLine` is the line `source` starts at.
+ * Reads one `<svg>` tag into plain objects and stops where it closes. `firstLine` is the line
+ * `source` starts at.
  *
  * Written by hand because `DOMParser` is missing on the server, and the server and the browser must
  * give the same drawing.
@@ -91,7 +95,6 @@ export const parseSvg = (source: string, firstLine: number): ParseSvgResult => {
         tag: openingTag,
       };
 
-      if (root && !parent) return fail('only one <svg> tag fits in a block');
       if (!root && openingTag !== 'svg') return fail(`expected <svg>, found <${openingTag}>`);
 
       root ??= element;
@@ -102,16 +105,24 @@ export const parseSvg = (source: string, firstLine: number): ParseSvgResult => {
       }
     } else if (text) {
       if (parent) parent.children.push(decodeEntities(text));
-      else if (text.trim()) return fail('only one <svg> tag fits in a block, without other text');
+      else if (text.trim()) return fail('expected <svg>, found text');
     }
 
     line += raw.split('\n').length - 1;
     index += raw.length;
+
+    if (root && openElements.length === 0) {
+      const [restOfLine] = source.slice(index).split('\n', 1);
+
+      return restOfLine.replace(/<!--.*?-->/g, '').trim()
+        ? fail('only one <svg> tag fits in a block')
+        : { lastLine: line, ok: true, root };
+    }
   }
 
   const unclosed = openElements.at(-1);
 
-  if (unclosed) return fail(`<${unclosed.tag}> is never closed`, unclosed.line);
-
-  return root ? { ok: true, root } : fail('expected one <svg> tag');
+  return unclosed
+    ? fail(`<${unclosed.tag}> is never closed`, unclosed.line)
+    : fail('expected one <svg> tag');
 };

@@ -571,7 +571,12 @@ describe('svg', () => {
       '1: "title:" needs a value',
     ],
     ['another root', ['title: A', '<g></g>'], '2: expected <svg>, found <g>'],
-    ['two tags', [...drawing(shape), '<svg />'], '5: only one <svg> tag fits in a block'],
+    [
+      'two tags on one line',
+      ['title: A', `<svg viewBox="0 0 1 1">${shape}</svg><svg />`],
+      '2: only one <svg> tag fits in a block',
+    ],
+    ['two tags', [...drawing(shape), '<svg />'], '5: expected one <svg> tag and nothing else'],
     [
       'a late title',
       [...drawing(shape).slice(1), 'note: B', 'title: A'],
@@ -636,8 +641,36 @@ describe('svg', () => {
     'marker-end="url(other.svg#b)"',
     'opacity="url(#a) url(//example.com)"',
     'id="a) url(b"',
+    'x="https://example.com"',
+    'id="https://example.com"',
+    'transform="url(a.svg)"',
+    'clip-path="\\75rl(//example.com#b)"',
+    'clip-path="u\\72 l(//example.com#b)"',
+    'clip-path="&#92;75rl(//example.com#b)"',
+    'marker-start="\\75rl(//example.com#b)"',
+    'marker-mid="src(\'//example.com#b\')"',
+    'marker-end="var(--host-marker)"',
+    'clip-path="circle(50%)"',
+    'fill="\\75rl(//example.com#b)"',
+    'transform="\\75rl(//example.com#b)"',
   ])('Under the attribute %s, the parser must remove only the attribute', attribute => {
     expect(parseContent(`<path ${attribute} d="M0 0h10" />`)).toEqual(parseContent(shape));
+  });
+
+  it.each([
+    'd="M1.5-2e-3,4a1 1 0 0 1 5 5z"',
+    'points="0,0 10,5\n 20,-5"',
+    'transform="translate(10 -5) rotate(45, 1, 2)"',
+    'preserveAspectRatio="xMidYMid meet"',
+    'text-anchor="middle"',
+    'r="50%"',
+    'id="그림-1:a"',
+  ])('Under the attribute %s, the parser must keep the value', attribute => {
+    const [, name, value] = attribute.match(/^([\w-]+)="([\s\S]*)"$/) ?? [];
+
+    expect(parseContent(`<path ${attribute} />`)).toEqual([
+      expect.objectContaining({ attributes: { [name]: value } }),
+    ]);
   });
 
   it('Under color values, the parser must keep them on shapes and remove them from text', () => {
@@ -661,6 +694,23 @@ describe('svg', () => {
     expect(parseContent('<text>&#65;&#x42;&quot;&nbsp;&constructor;&#x110000;</text>')).toEqual([
       expect.objectContaining({ children: ['AB"&nbsp;&constructor;&#x110000;'] }),
     ]);
+  });
+
+  it.each([
+    ['a note that ends with ">"', ['</svg>', 'note: Direction ->'], 'Direction ->'],
+    ['a note that looks like a tag', ['</svg>', 'note: Uses <path>'], 'Uses <path>'],
+    ['a comment after the tag', ['</svg> <!-- end -->', 'note: Below'], 'Below'],
+  ])('Under %s, the parser must end the drawing at its closing tag', (_, ending, note) => {
+    expect(parseOk('svg', 'title: A', '<svg viewBox="0 0 1 1">', shape, ...ending)).toMatchObject({
+      note,
+    });
+  });
+
+  it('Under an unclosed svg with only a note after it, the parser must report it', () => {
+    expect(parseDataBlock('svg', lines('<svg viewBox="0 0 1 1">', shape, 'note: A ->'))).toEqual({
+      errors: [{ line: 1, message: '<svg> is never closed' }],
+      ok: false,
+    });
   });
 
   it('Under a file header before the tag, the parser must skip it', () => {

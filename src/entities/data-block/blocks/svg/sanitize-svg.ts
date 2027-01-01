@@ -39,6 +39,7 @@ const allowedTags = new Set([
 ]);
 const textParents = new Set([...textTags, 'title', 'desc']);
 
+const referenceAttributes = ['clip-path', 'marker-start', 'marker-mid', 'marker-end'];
 const paintAttributes = ['fill', 'stroke', 'stop-color'];
 // Line widths, dashes, and fonts are missing on purpose. Their names in `class` set them.
 const allowedAttributes = new Set([
@@ -46,10 +47,10 @@ const allowedAttributes = new Set([
   ...['id', 'transform', 'opacity', 'fill-opacity', 'stroke-opacity', 'stop-opacity'],
   ...['x', 'y', 'x1', 'y1', 'x2', 'y2', 'dx', 'dy', 'width', 'height', 'd', 'points', 'pathLength'],
   ...['cx', 'cy', 'r', 'rx', 'ry', 'fx', 'fy', 'fr', 'offset', 'rotate'],
-  ...['viewBox', 'preserveAspectRatio', 'fill-rule', 'clip-rule', 'clip-path', 'clipPathUnits'],
+  ...referenceAttributes,
+  ...['viewBox', 'preserveAspectRatio', 'fill-rule', 'clip-rule', 'clipPathUnits'],
   ...['text-anchor', 'dominant-baseline'],
   ...['gradientUnits', 'gradientTransform', 'spreadMethod'],
-  ...['marker-start', 'marker-mid', 'marker-end'],
   ...['markerWidth', 'markerHeight', 'markerUnits', 'refX', 'refY', 'orient'],
 ]);
 const textColorAttributes = new Set([
@@ -62,24 +63,31 @@ const textColorAttributes = new Set([
 
 const colorPattern =
   /^(?:[a-z]+|#[\da-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\([\w\s.,%/+-]*\))$/i;
-const localReferencePattern = /^url\(\s*(['"]?)#([^\s()'"#]+)\1\s*\)$/;
-const idPattern = /^[^\s()'"#]+$/;
+const localReferencePattern = /^url\(\s*(['"]?)#([^\s()'"#\\/]+)\1\s*\)$/;
+const idPattern = /^[^\s()'"#\\/]+$/;
+// Numbers, path data, keywords, and functions such as `rotate(45)`. No ":", "/", quote, or backslash,
+// so an address does not fit.
+const plainValuePattern = /^(?!.*\b(?:url|src)\s*\()[\w\s.,%()+-]*$/is;
 
 /**
- * Returns the value to keep, or `null`. A `url()` can only point at an id, never at an address.
+ * Returns the value to keep, or `null`.
+ *
+ * Every attribute accepts only the forms it needs. Removing what looks like `url(` is not enough,
+ * because CSS reads `\75rl(` as `url(` too.
  */
 const sanitizeValue = (name: string, rawValue: string) => {
   const value = rawValue.trim();
+  const isPaint = paintAttributes.includes(name);
 
-  if (/url\s*\(/i.test(value)) {
+  if (isPaint || referenceAttributes.includes(name)) {
     const id = value.match(localReferencePattern)?.[2];
 
-    return id ? `url(#${id})` : null;
-  }
-  if (paintAttributes.includes(name)) return colorPattern.test(value) ? value : null;
-  if (name === 'id') return idPattern.test(value) ? value : null;
+    if (id) return `url(#${id})`;
 
-  return value;
+    return isPaint && colorPattern.test(value) ? value : null;
+  }
+
+  return (name === 'id' ? idPattern : plainValuePattern).test(value) ? value : null;
 };
 
 /**
