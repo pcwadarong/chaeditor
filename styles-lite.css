@@ -2648,6 +2648,10 @@
     stroke-linejoin: round;
   }
 
+  .fill_\[currentColor\] {
+    fill: currentColor;
+  }
+
   .grid-tc_\[max-content_minmax\(0\,_1fr\)\] {
     grid-template-columns: max-content minmax(0, 1fr);
   }
@@ -4072,10 +4076,6 @@
 
   .\[\&_svg\]\:trf_translateY\(0\.15rem\) svg {
     transform: translateY(0.15rem);
-  }
-
-  .\[\&\:not\(\[fill\]\)\]\:fill_\[currentColor\]:not([fill]) {
-    fill: currentColor;
   }
 
   .\[\&_\[data-tone\=\"accent\"\]\]\:c_\[var\(--data-block-primary\)\] [data-tone='accent'] {

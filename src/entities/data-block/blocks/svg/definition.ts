@@ -167,7 +167,7 @@ note: The dashed line is how far the sun reaches at noon
 - Screen readers read \`title:\` as the name of the drawing, or \`note:\` without it. A \`<title>\` directly inside \`<svg>\` replaces that name.
 - \`viewBox\` is required. Make it 360 wide, so the text stays readable on a phone. The drawing shrinks with the page and never grows past that width. Text does not wrap, so keep it inside the \`viewBox\`.
 - Put only short names and numbers in the drawing. Write explanations in the text of the document.
-- Choose colors and sizes only by name, in \`class\`. Names can be combined, and a name on \`<g>\` applies to everything inside.
+- Choose colors and sizes only by name, in \`class\`. Names can be combined, and a name on \`<g>\` or \`<svg>\` applies to everything inside.
   - Shapes: \`box\` (outlined shape), \`line\`, \`arrow\` (arrowhead at the end), \`dash\`, \`thick\`. Without one of these a shape is filled.
   - Colors: none (dark gray lines and shapes, text in the text color), \`sub\` (lighter gray), \`accent\` (the color of the block). Use \`accent\` for the one thing to look at.
   - Text: \`bold\`, \`small\`, \`big\`, \`mid\` (centered on \`x\`), \`end\` (ends at \`x\`).

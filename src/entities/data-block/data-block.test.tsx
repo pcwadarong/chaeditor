@@ -175,6 +175,30 @@ describe('data blocks', () => {
     );
   });
 
+  it('Under names and references on the svg tag, they must apply like those on a group', async () => {
+    const body = await renderServer(
+      fence(
+        'svg',
+        'title: A',
+        '<svg viewBox="0 0 360 200" width="10" class="accent arrow small" stroke="url(#paint)">',
+        '<desc>Details</desc>',
+        '<defs><linearGradient id="paint"><stop stop-color="red" /></linearGradient></defs>',
+        '<path d="M0 0h10" />',
+        '</svg>',
+      ),
+    );
+    const svg = body.querySelector('figure svg');
+    const group = svg?.querySelector(':scope > g');
+
+    expect(group).toHaveAttribute('data-tone', 'accent');
+    expect(group).toHaveAttribute('data-marks', 'arrow accent small');
+    expect(group).not.toHaveAttribute('width');
+    expect(group?.getAttribute('stroke')).toBe(`url(#${svg?.querySelector('linearGradient')?.id})`);
+    expect(group?.querySelector('path')?.getAttribute('marker-end')).toContain('arrow-accent');
+    // Screen readers take the description only from a direct child.
+    expect(svg?.querySelector(':scope > desc')).toHaveTextContent('Details');
+  });
+
   it('Under hydration, the browser must accept the server output of an svg block', async () => {
     const body = getDataBlockExample('svg').split('\n').slice(1, -1).join('\n');
     const result = parseDataBlock('svg', body);

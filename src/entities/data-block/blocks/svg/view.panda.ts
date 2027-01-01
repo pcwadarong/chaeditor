@@ -17,9 +17,7 @@ export const svgDrawingClass = css({
   strokeWidth: '[1.5]',
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
-  '&:not([fill])': {
-    fill: '[currentColor]',
-  },
+  fill: '[currentColor]',
   '& [data-tone="accent"]': {
     '--data-block-svg-text': 'var(--data-block-accent)',
     color: '[var(--data-block-primary)]',

@@ -23,6 +23,8 @@ const ROOT_FONT_SIZE = 16;
 // `--radii-md` in pixels. `rx` has no CSS property in older browsers.
 const BOX_RADIUS = '6';
 const outlineMarks: SvgMark[] = ['box', 'line', 'arrow', 'dash', 'thick'];
+// These size the `<svg>` tag itself and mean nothing on the group inside it.
+const viewportAttributes = ['viewBox', 'preserveAspectRatio', 'x', 'y', 'width', 'height'];
 const tones: Tone[] = ['text', 'accent', 'sub'];
 
 const getArrowId = (idPrefix: string, tone: Tone) => `${idPrefix}arrow-${tone}`;
@@ -74,33 +76,45 @@ const renderNode = (node: SvgNode | string, context: DrawingContext): ReactNode 
   );
 };
 
+const isDescription = (child: SvgNode | string) =>
+  typeof child !== 'string' && child.tag === 'desc';
+
+/**
+ * Moves what the author wrote on `<svg>` to a group inside it, so names, colors, and references go
+ * through the same code as everywhere else. The arrowheads stay outside and keep their own colors.
+ */
+const toGroup = (root: SvgNode): SvgNode => ({
+  ...root,
+  attributes: Object.fromEntries(
+    Object.entries(root.attributes).filter(([name]) => !viewportAttributes.includes(name)),
+  ),
+  children: root.children.filter(child => !isDescription(child)),
+  tag: 'g',
+});
+
 /**
  * Renders a hand-drawn SVG from the allowed tags. Every id gets a prefix of its own, so drawings in
  * one document cannot use each other's gradients or arrowheads.
  */
 export const SvgBlockView = ({ block: { label, note, root, width } }: { block: SvgBlock }) => {
   const idPrefix = `svg${useId().replace(/\W/g, '')}-`;
-  const { attributes, children } = root;
-  const context: DrawingContext = {
-    hasArrow: false,
-    hasStroke: 'stroke' in attributes,
-    idPrefix,
-    tone: 'text',
-  };
+  const context: DrawingContext = { hasArrow: false, hasStroke: false, idPrefix, tone: 'text' };
 
   return (
     <>
       <svg
         aria-label={label}
         className={svgDrawingClass}
-        fill={attributes.fill}
-        preserveAspectRatio={attributes.preserveAspectRatio}
+        preserveAspectRatio={root.attributes.preserveAspectRatio}
         role="img"
-        stroke={attributes.stroke}
         // In `rem`, so the drawing grows together with the text around it.
         style={{ maxWidth: `${width / ROOT_FONT_SIZE}rem` }}
-        viewBox={attributes.viewBox}
+        viewBox={root.attributes.viewBox}
       >
+        {/* A description counts for screen readers only as a direct child of `<svg>`. */}
+        {root.children.filter(isDescription).map((child, index) => (
+          <React.Fragment key={index}>{renderNode(child, context)}</React.Fragment>
+        ))}
         {usesArrow(root) ? (
           <defs>
             {tones.map(tone => (
@@ -120,9 +134,7 @@ export const SvgBlockView = ({ block: { label, note, root, width } }: { block: S
             ))}
           </defs>
         ) : null}
-        {children.map((child, index) => (
-          <React.Fragment key={index}>{renderNode(child, context)}</React.Fragment>
-        ))}
+        {renderNode(toGroup(root), context)}
       </svg>
       {note ? <ChartNote>{note}</ChartNote> : null}
     </>
