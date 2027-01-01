@@ -38,12 +38,34 @@ Use this when you only need markdown display.
 ```tsx
 import 'chaeditor/styles.css';
 
-import { MarkdownRenderer } from 'chaeditor/react';
+import { MarkdownRenderer } from 'chaeditor/renderer';
 
 const Example = async () => {
   return <MarkdownRenderer markdown="# Hello chaeditor" />;
 };
 ```
+
+`chaeditor/renderer` draws the same output as the editor preview without loading the editor.
+
+If your server sends HTML and only hydrates parts of the page, replace the interactive parts through `renderers` and hydrate the components from `chaeditor/renderer-client`:
+
+```tsx
+import { MarkdownRenderer } from 'chaeditor/renderer';
+import { MarkdownMermaid } from 'chaeditor/renderer-client';
+
+<MarkdownRenderer
+  markdown={markdown}
+  renderers={{
+    mermaid: props => (
+      <div data-island="mermaid" data-props={JSON.stringify(props)}>
+        <MarkdownMermaid {...props} />
+      </div>
+    ),
+  }}
+/>;
+```
+
+The interactive parts are `image`, `gallery`, `linkPreview`, `mermaid`, and `spoiler`.
 
 ### Editor without host adapters
 
@@ -110,10 +132,13 @@ Next town library --> My library: Book arrives
 | `sequence`      | who sends what to whom                                               |
 | `steps`, `flow` | what happens in which order                                          |
 | `compare`       | how two or three paths differ                                        |
+| `branch`        | which result you get, depending on the situation                     |
 | `bars`          | which amounts are bigger (lying, standing, side by side, or stacked) |
 | `trend`         | which way a number moves over time, up to five lines                 |
 | `share`         | how much of the whole each part takes (donut or flat bar)            |
 | `stats`         | the few results to read first                                        |
+
+In the editor, the **Data block** toolbar button lists every block with the question it answers and inserts an example to edit.
 
 Blocks use your theme color. Add `color: green` at the top of a block to pick another: red, orange, yellow, green, blue, purple, or gray. Charts that color each part, such as a donut or stacked bars, use one fixed set of colors, ordered so that neighboring parts stay apart with red-green color blindness.
 
@@ -236,6 +261,8 @@ You do not install subpaths separately.
 | Import path                  | Provides                                                                      | Use when                                               |
 | ---------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `chaeditor/react`            | `MarkdownEditor`, `MarkdownToolbar`, `MarkdownRenderer`, and React registries | most app integrations                                  |
+| `chaeditor/renderer`         | `MarkdownRenderer` without the editor                                         | published pages and server rendering                   |
+| `chaeditor/renderer-client`  | the interactive parts of a rendered document                                  | hydrating only those parts of a server-rendered page   |
 | `chaeditor/core`             | pure helpers, markdown contracts, and theme utilities                         | logic-only usage or server-safe helpers                |
 | `chaeditor/default-host`     | packaged upload and preview helpers                                           | quick start, demos, or route-convention wiring         |
 | `chaeditor/panda-primitives` | packaged Panda primitive shells                                               | only when you want to reuse or wrap the default shells |

@@ -36,12 +36,34 @@ React를 쓰지만 Next.js 전용 설명이 아직 필요하지 않다면, Story
 ```tsx
 import 'chaeditor/styles.css';
 
-import { MarkdownRenderer } from 'chaeditor/react';
+import { MarkdownRenderer } from 'chaeditor/renderer';
 
 const Example = async () => {
   return <MarkdownRenderer markdown="# Hello chaeditor" />;
 };
 ```
+
+`chaeditor/renderer`는 에디터를 불러오지 않고 에디터 미리보기와 같은 결과를 그려요.
+
+서버가 HTML을 보내고 페이지의 일부만 hydrate한다면, `renderers`로 동작이 있는 부분을 감싸고 브라우저에서는 `chaeditor/renderer-client`의 컴포넌트를 hydrate해요.
+
+```tsx
+import { MarkdownRenderer } from 'chaeditor/renderer';
+import { MarkdownMermaid } from 'chaeditor/renderer-client';
+
+<MarkdownRenderer
+  markdown={markdown}
+  renderers={{
+    mermaid: props => (
+      <div data-island="mermaid" data-props={JSON.stringify(props)}>
+        <MarkdownMermaid {...props} />
+      </div>
+    ),
+  }}
+/>;
+```
+
+동작이 있는 부분은 `image`, `gallery`, `linkPreview`, `mermaid`, `spoiler`예요.
 
 ### host adapter 없이 editor부터 붙일 때
 
@@ -104,10 +126,13 @@ actors: 나, 동네 도서관, 옆 동네 도서관
 | `sequence`      | 누가 누구에게 무엇을 보내나                            |
 | `steps`, `flow` | 어떤 순서로 진행되나                                   |
 | `compare`       | 두세 가지 경로가 어떻게 다른가                         |
+| `branch`        | 상황에 따라 어떤 결과로 가나                           |
 | `bars`          | 어느 쪽이 얼마나 더 큰가 (가로, 세로, 묶은, 누적 막대) |
 | `trend`         | 숫자가 어느 방향으로 움직이나 (선 5개까지)             |
 | `share`         | 전체에서 얼마를 차지하나 (도넛, 비율 막대)             |
 | `stats`         | 가장 먼저 볼 결과 몇 개는 무엇인가                     |
+
+에디터에서는 툴바의 **Data block** 버튼을 누르면 블록마다 어떤 질문에 답하는지 보이고, 고르면 고쳐 쓸 예시가 들어가요.
 
 블록은 테마 색을 따라요. 다른 색을 쓰려면 블록 맨 위에 `color: green`처럼 적어요. red, orange, yellow, green, blue, purple, gray 중에서 고를 수 있어요. 도넛이나 누적 막대처럼 조각마다 색이 다른 차트는 고정 색을 써요. 적록 색각이상이어도 맞닿은 조각끼리 구분되는 순서로 골랐어요.
 
@@ -230,6 +255,8 @@ subpath는 따로 설치하지 않고, 한 번 설치한 다음 필요한 경로
 | Import 경로                  | 제공 내용                                                               | 사용할 때                                        |
 | ---------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------ |
 | `chaeditor/react`            | `MarkdownEditor`, `MarkdownToolbar`, `MarkdownRenderer`, React registry | 대부분의 앱 통합                                 |
+| `chaeditor/renderer`         | 에디터를 뺀 `MarkdownRenderer`                                          | 발행된 글, 서버 렌더링                           |
+| `chaeditor/renderer-client`  | 렌더링된 문서에서 동작이 있는 부분                                      | 서버가 그린 페이지에서 그 부분만 hydrate할 때    |
 | `chaeditor/core`             | 순수 유틸, markdown 계약, theme helper                                  | UI 없이 로직만 쓸 때, 서버 안전 유틸이 필요할 때 |
 | `chaeditor/default-host`     | 기본 업로드/미리보기 helper                                             | 빠르게 붙이거나 route 관례를 맞추고 싶을 때      |
 | `chaeditor/panda-primitives` | 기본 Panda primitive shell                                              | 패키지 기본 shell을 재사용하거나 감쌀 때         |

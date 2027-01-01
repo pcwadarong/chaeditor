@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `branch` data block: numbered questions whose answers give a result or lead to
+  the next question. Paths that join again or go back still need Mermaid.
+- Toolbar **Data block** button (`data-block` preset key) that lists every block
+  with the question it answers and inserts an example. Hosts can change its
+  labels or replace it with `dataBlockPopover`.
+- `chaeditor/renderer`: `MarkdownRenderer` without the editor, for published
+  pages and server rendering.
+- `chaeditor/renderer-client`: the interactive parts of a rendered document, for
+  hosts that hydrate only those.
+- `renderers` also accepts `image`, `linkPreview`, `mermaid`, and `spoiler`.
+
+### Changed
+
+- Code fences tagged `branch` used to render as code and now render as a data
+  block.
+- Mermaid diagrams use the data block style: soft fills without outlines, a bold
+  first line with the text after `<br>` as its description, and tinted
+  decisions. The card and the "Mermaid" label around them are gone.
+- A flowchart too wide for its container changes direction when that makes it
+  narrower. Anything that still does not fit scrolls instead of shrinking until
+  it is unreadable.
+
+### Fixed
+
+- Mermaid flowcharts and sequence, state, class, and ER diagrams follow dark
+  mode. Lines and messages used to be dark on dark. Other kinds keep their light
+  colors and get a light panel in dark mode.
+- Korean labels in Mermaid flowcharts break between words.
+- An image used twice in a document, once inside a toggle or align block, opens
+  at its own place in the viewer instead of at the first copy.
+- Toolbar popovers stay inside the viewport. A long one scrolls or opens above
+  its button instead of being cut off at the bottom.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added
