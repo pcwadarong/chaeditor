@@ -741,8 +741,11 @@
     --colors-primary-subtle: var(--chaeditor-color-primary-subtle, #eff6ff);
     --colors-primary-muted: var(--chaeditor-color-primary-muted, #dbeafe);
     --colors-primary-contrast: var(--chaeditor-color-primary-contrast, #ffffff);
-    --colors-primary-hover: var(--chaeditor-color-primary-hover, #2563eb);
-    --colors-focus-ring: var(--chaeditor-color-focus-ring, #dbeafe);
+    --colors-primary-hover: var(
+      --chaeditor-color-primary-hover,
+      var(--chaeditor-color-primary, #2563eb)
+    );
+    --colors-focus-ring: var(--chaeditor-color-focus-ring, var(--chaeditor-color-primary, #3b82f6));
     --colors-overlay-backdrop: var(--chaeditor-color-overlay-backdrop, rgb(15 23 42 / 0.86));
     --colors-text-subtle: var(--chaeditor-color-text-subtle, #52525b);
     --colors-success: var(--chaeditor-color-success, #22c55e);
@@ -762,8 +765,11 @@
     --colors-primary-subtle: var(--chaeditor-color-primary-subtle, #1e3a8a);
     --colors-primary-muted: var(--chaeditor-color-primary-muted, #1e40af);
     --colors-primary-contrast: var(--chaeditor-color-primary-contrast, #18181b);
-    --colors-primary-hover: var(--chaeditor-color-primary-hover, #bfdbfe);
-    --colors-focus-ring: var(--chaeditor-color-focus-ring, #1e3a8a);
+    --colors-primary-hover: var(
+      --chaeditor-color-primary-hover,
+      var(--chaeditor-color-primary, #bfdbfe)
+    );
+    --colors-focus-ring: var(--chaeditor-color-focus-ring, var(--chaeditor-color-primary, #93c5fd));
     --colors-overlay-backdrop: var(--chaeditor-color-overlay-backdrop, rgb(9 9 11 / 0.82));
     --colors-text-subtle: var(--chaeditor-color-text-subtle, #d4d4d8);
     --colors-success: var(--chaeditor-color-success, #4ade80);
@@ -4337,10 +4343,6 @@
     outline: 4px solid var(--colors-primary);
   }
 
-  .focusVisible\:bd-c_primary:is(:focus-visible, [data-focus-visible]) {
-    border-color: var(--colors-primary);
-  }
-
   .focusVisible\:ring_\[2px_solid_var\(--colors-focus-ring\)\]:is(
     :focus-visible,
     [data-focus-visible]
@@ -4350,6 +4352,10 @@
 
   .focusVisible\:bdr_sm:is(:focus-visible, [data-focus-visible]) {
     border-radius: var(--radii-sm);
+  }
+
+  .focusVisible\:bd-c_primary:is(:focus-visible, [data-focus-visible]) {
+    border-color: var(--colors-primary);
   }
 
   .focusVisible\:ring_none:is(:focus-visible, [data-focus-visible]) {
@@ -4374,6 +4380,26 @@
 
   .focusVisible\:c_primary:is(:focus-visible, [data-focus-visible]) {
     color: var(--colors-primary);
+  }
+
+  .focusVisible\:ring-c_focusRing:is(:focus-visible, [data-focus-visible]) {
+    outline-color: var(--colors-focus-ring);
+  }
+
+  .focusVisible\:outline-style_solid:is(:focus-visible, [data-focus-visible]) {
+    outline-style: solid;
+  }
+
+  .focusVisible\:ring-w_\[2px\]:is(:focus-visible, [data-focus-visible]) {
+    outline-width: 2px;
+  }
+
+  .\[\&_button\:focus-visible\]\:ring-o_\[-2px\] button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .hover\:bg_primaryHover:is(:hover, [data-hover]) {
+    background: var(--colors-primary-hover);
   }
 
   .hover\:bg_surface:is(:hover, [data-hover]) {

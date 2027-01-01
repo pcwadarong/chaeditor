@@ -84,6 +84,10 @@ const toolbarClass = css({
   pb: '3',
   flexWrap: 'nowrap',
   scrollbarWidth: '[thin]',
+  // The scroll area clips whatever is drawn outside a button, so the focus ring goes inside.
+  '& button:focus-visible': {
+    outlineOffset: '[-2px]',
+  },
 });
 
 const groupClass = css({

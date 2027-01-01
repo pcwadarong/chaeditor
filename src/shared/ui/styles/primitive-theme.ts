@@ -8,23 +8,41 @@ import {
 
 /* The full `SystemStyleObject` is too large a union for TypeScript to spread into a recipe. */
 type DisabledStyle = Pick<SystemStyleObject, '_disabled'>;
+type FocusVisibleStyle = Pick<SystemStyleObject, '_focusVisible'>;
 
 /**
- * Shared focus-visible ring for interactive primitives.
+ * Shared focus ring for interactive primitives.
+ *
+ * Spread it at the top level of a style, or pass it to `css()` next to another `_focusVisible`.
+ * Panda does not read plain objects from other files, so the condition has to stay inside this
+ * `css.raw` call for its rules to reach the stylesheet.
  */
-export const focusVisibleRingStyles = {
-  outlineColor: 'focusRing',
-  outlineOffset: '[2px]',
-  outlineStyle: 'solid',
-  outlineWidth: '[2px]',
-} as const;
+export const focusVisibleStyle: FocusVisibleStyle = css.raw({
+  _focusVisible: {
+    outlineColor: 'focusRing',
+    outlineOffset: '[2px]',
+    outlineStyle: 'solid',
+    outlineWidth: '[2px]',
+  },
+});
+
+/**
+ * Shared focus ring for fields, which also color their border. Used like `focusVisibleStyle`.
+ */
+export const focusVisibleFieldStyle: FocusVisibleStyle = css.raw({
+  _focusVisible: {
+    borderColor: 'primary',
+    outlineColor: 'focusRing',
+    outlineOffset: '[2px]',
+    outlineStyle: 'solid',
+    outlineWidth: '[2px]',
+  },
+});
 
 /**
  * Shared disabled state for form-like primitives.
  *
- * Spread it at the top level of a style. Panda does not read plain objects from other files, so
- * `_disabled` has to stay inside this `css.raw` call for its rules to reach the stylesheet.
- * `_disabled` also matches `aria-disabled="true"`.
+ * Spread it at the top level of a style, for the same reason as `focusVisibleStyle`. `_disabled` also matches `aria-disabled="true"`.
  */
 export const disabledFieldStyle: DisabledStyle = css.raw({
   _disabled: {
@@ -43,14 +61,6 @@ export const disabledButtonStyle: DisabledStyle = css.raw({
     pointerEvents: 'none',
   },
 });
-
-/**
- * Shared hover background for primary actions. Hosts can override it through the
- * public theme variable contract, while the package falls back to the current
- * primary token if no host value is provided.
- */
-export const primaryHoverBackground =
-  `[var(${CHAEDITOR_THEME_VARIABLES.primaryHover},var(--colors-primary))]` as const;
 
 export const overlayBackdropColor =
   `[var(${CHAEDITOR_THEME_VARIABLES.overlayBackdrop},${CHAEDITOR_THEME_DEFAULTS.light.overlayBackdrop})]` as const;
