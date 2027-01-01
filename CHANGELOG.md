@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `className` and the other class props of `Button`, `Input`, `Textarea`, `Modal`,
+  `Popover`, and `Tooltip` replace the default Panda class for the same property
+  instead of sitting next to it. A Panda class you pass now always applies;
+  before, it depended on the stylesheet order. Classes of other libraries are
+  passed through as they were.
+- The `triggerClassName` that toolbar render props receive no longer removes the
+  border and inline padding. It had no visible effect on the built-in triggers.
+
+### Fixed
+
+- Closed headings stay bold, and toolbar buttons, popover options, and the editor
+  textarea keep their padding, when an app loads its own Panda CSS after
+  `chaeditor/styles.css`. Elements had two classes for one property, so the
+  later stylesheet decided which one applied.
+
 ## [0.4.0] - 2027-01-02
 
 ### Added
