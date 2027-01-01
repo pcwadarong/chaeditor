@@ -3,6 +3,7 @@
 import {
   clampOverlayLeft,
   resolvePopoverPortalLeft,
+  resolvePopoverPortalVertical,
   resolveTooltipViewportPosition,
 } from '@/shared/lib/overlay/overlay-position';
 
@@ -82,4 +83,24 @@ describe('overlay-position', () => {
       top: 12,
     });
   });
+
+  it.each([
+    ['room below', 300, 100, { maxHeight: 643, top: 149 }],
+    ['too little room on either side', 900, 100, { maxHeight: 643, top: 149 }],
+    ['more room above', 300, 600, { bottom: 209, maxHeight: 583 }],
+  ])(
+    'Under %s, resolvePopoverPortalVertical must keep the panel inside the viewport',
+    (_, overlayHeight, triggerTop, expected) => {
+      expect(
+        resolvePopoverPortalVertical({
+          gap: 9,
+          overlayHeight,
+          triggerBottom: triggerTop + 40,
+          triggerTop,
+          viewportHeight: 800,
+          viewportPadding: 8,
+        }),
+      ).toEqual(expected);
+    },
+  );
 });

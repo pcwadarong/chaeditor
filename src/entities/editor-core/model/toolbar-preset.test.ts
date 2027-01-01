@@ -59,7 +59,15 @@ describe('markdown toolbar preset', () => {
         key: 'highlight-and-alignment',
       },
       {
-        itemKeys: ['horizontal-rule', 'quote', 'code-block', 'table', 'spoiler', 'toggle-popover'],
+        itemKeys: [
+          'horizontal-rule',
+          'quote',
+          'code-block',
+          'table',
+          'data-block',
+          'spoiler',
+          'toggle-popover',
+        ],
         key: 'block-syntax',
       },
       {

@@ -19,6 +19,7 @@ export type MarkdownToolbarPresetItemKey =
   | 'quote'
   | 'code-block'
   | 'table'
+  | 'data-block'
   | 'spoiler'
   | 'toggle-popover'
   | 'math-embed'
@@ -55,7 +56,15 @@ export const DEFAULT_MARKDOWN_TOOLBAR_PRESET: MarkdownToolbarPresetSection[] = [
     key: 'highlight-and-alignment',
   },
   {
-    itemKeys: ['horizontal-rule', 'quote', 'code-block', 'table', 'spoiler', 'toggle-popover'],
+    itemKeys: [
+      'horizontal-rule',
+      'quote',
+      'code-block',
+      'table',
+      'data-block',
+      'spoiler',
+      'toggle-popover',
+    ],
     key: 'block-syntax',
   },
   {

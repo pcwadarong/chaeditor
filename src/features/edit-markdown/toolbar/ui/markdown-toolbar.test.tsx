@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { cx } from 'styled-system/css';
 
+import { validateDataBlocks } from '@/entities/data-block';
 import { MarkdownToolbar } from '@/features/edit-markdown/toolbar';
 import { Button } from '@/shared/ui/button';
 import { Popover } from '@/shared/ui/popover';
@@ -368,6 +369,24 @@ describe('MarkdownToolbar', () => {
     await waitFor(() => {
       expect(textarea.value).toBe(':::toggle ### Toggle content\nContent\n:::');
     });
+  });
+
+  it('Under a data block selection, MarkdownToolbar must insert an example that parses on its own lines', async () => {
+    render(<ToolbarHarness />);
+
+    const textarea = screen.getByLabelText('Content input') as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: 'Before' } });
+    textarea.setSelectionRange(6, 6);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Data block' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^branch Which result/ }));
+
+    await waitFor(() => {
+      expect(textarea.value).toMatch(/^Before\n```branch\ntitle: [\s\S]+\n```$/);
+      expect(validateDataBlocks(textarea.value)).toEqual([]);
+      expect(textarea.selectionStart).toBe('Before\n```branch\n'.length);
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('Under a host toolbar UI registry, MarkdownToolbar must expose the custom popover labels as provided', async () => {

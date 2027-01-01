@@ -19,6 +19,7 @@ import {
   createToggleActions,
 } from '@/features/edit-markdown/toolbar/shell/markdown-toolbar-action-groups';
 import {
+  createDataBlockItem,
   createEmbedItems,
   createHighlightItems,
 } from '@/features/edit-markdown/toolbar/shell/markdown-toolbar-custom-items';
@@ -28,6 +29,7 @@ import {
   useAlignHandler,
   useAttachmentHandler,
   useBackgroundColorHandler,
+  useDataBlockHandler,
   useImageHandler,
   useKeySentenceHandler,
   useLinkHandler,
@@ -75,6 +77,7 @@ export const useMarkdownToolbar = ({
     applyBlockWrap,
     getSelectedText,
   });
+  const handleDataBlockApply = useDataBlockHandler({ applyBlockTemplate });
   const handleLinkApply = useLinkHandler({
     applyTextTransform,
     getSelectedText,
@@ -175,6 +178,17 @@ export const useMarkdownToolbar = ({
     ],
   );
 
+  const dataBlockItem = React.useMemo<ToolbarCustomItem>(
+    () =>
+      createDataBlockItem({
+        handleDataBlockApply,
+        labels: toolbarLabels,
+        popoverTriggerClassName,
+        toolbarUiRegistry,
+      }),
+    [handleDataBlockApply, popoverTriggerClassName, toolbarLabels, toolbarUiRegistry],
+  );
+
   const embedItems = React.useMemo<ToolbarCustomItem[]>(
     () =>
       createEmbedItems({
@@ -211,6 +225,7 @@ export const useMarkdownToolbar = ({
         itemRegistry: createMarkdownToolbarItemRegistry({
           adapters,
           blockSyntaxActions,
+          dataBlockItem,
           embedItems,
           headingPopoverOptions,
           highlightItems,
@@ -225,6 +240,7 @@ export const useMarkdownToolbar = ({
     [
       adapters,
       blockSyntaxActions,
+      dataBlockItem,
       embedItems,
       headingPopoverOptions,
       highlightItems,

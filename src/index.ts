@@ -105,6 +105,7 @@ export {
 } from '@/core';
 export type {
   AlignPopoverRenderProps,
+  DataBlockPopoverRenderProps,
   FileEmbedPopoverRenderProps,
   ImageEmbedModalRenderProps,
   LinkEmbedPopoverRenderProps,

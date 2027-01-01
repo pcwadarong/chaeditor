@@ -18,6 +18,16 @@ type PopoverPortalLeftInput = {
   viewportWidth: number;
 };
 
+type PopoverPortalVerticalInput = {
+  gap: number;
+  /** Height of the whole content, even when the panel scrolls. */
+  overlayHeight: number;
+  triggerBottom: number;
+  triggerTop: number;
+  viewportHeight: number;
+  viewportPadding: OverlayViewportPadding;
+};
+
 type TooltipViewportPositionInput = {
   gap: number;
   preferredPlacement: 'auto' | OverlayPreferredPlacement;
@@ -68,6 +78,26 @@ export const resolvePopoverPortalLeft = ({
     viewportPadding,
     viewportWidth,
   });
+};
+
+/**
+ * Opens the popover below its trigger, or above when it does not fit below and there is more room
+ * above. The height stops at the viewport edge so the panel scrolls instead of being cut off.
+ */
+export const resolvePopoverPortalVertical = ({
+  gap,
+  overlayHeight,
+  triggerBottom,
+  triggerTop,
+  viewportHeight,
+  viewportPadding,
+}: PopoverPortalVerticalInput) => {
+  const spaceAbove = triggerTop - gap - viewportPadding;
+  const spaceBelow = viewportHeight - triggerBottom - gap - viewportPadding;
+
+  return overlayHeight > spaceBelow && spaceAbove > spaceBelow
+    ? { bottom: viewportHeight - triggerTop + gap, maxHeight: spaceAbove }
+    : { maxHeight: spaceBelow, top: triggerBottom + gap };
 };
 
 /**

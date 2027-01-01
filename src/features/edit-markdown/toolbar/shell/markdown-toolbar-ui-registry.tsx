@@ -2,6 +2,7 @@
 
 import React from 'react';
 
+import { DataBlockPopover } from '@/features/edit-markdown/data-block';
 import { FileEmbedPopover } from '@/features/edit-markdown/file';
 import {
   AlignPopover,
@@ -14,6 +15,7 @@ import { MathEmbedPopover } from '@/features/edit-markdown/math';
 import { SiteEmbedModal } from '@/features/edit-markdown/site-embed';
 import type {
   AlignPopoverRenderProps,
+  DataBlockPopoverRenderProps,
   FileEmbedPopoverRenderProps,
   ImageEmbedModalRenderProps,
   LinkEmbedPopoverRenderProps,
@@ -30,6 +32,7 @@ import { VideoEmbedModal } from '@/features/edit-markdown/video';
 export type ResolvedMarkdownToolbarUiRegistry = {
   renderAlignPopover: (props: AlignPopoverRenderProps) => React.ReactNode;
   renderBackgroundColorPopover: (props: TextColorPopoverRenderProps) => React.ReactNode;
+  renderDataBlockPopover: (props: DataBlockPopoverRenderProps) => React.ReactNode;
   renderFileEmbedPopover: (props: FileEmbedPopoverRenderProps) => React.ReactNode;
   renderHeadingPopover: (
     props: React.ComponentProps<typeof ToolbarTokenPopover>,
@@ -49,6 +52,7 @@ export type ResolvedMarkdownToolbarUiRegistry = {
 export const createDefaultMarkdownToolbarUiRegistry = (): MarkdownToolbarPopoverRegistry => ({
   alignPopover: props => <AlignPopover {...props} />,
   backgroundColorPopover: props => <TextBackgroundColorPopover {...props} />,
+  dataBlockPopover: props => <DataBlockPopover {...props} />,
   fileEmbedPopover: props => <FileEmbedPopover {...props} />,
   headingPopover: props => <ToolbarTokenPopover {...props} />,
   imageEmbedModal: props => <ImageEmbedModal {...props} />,
@@ -74,6 +78,8 @@ export const resolveMarkdownToolbarUiRegistry = (
       (hostRegistry?.alignPopover ?? defaultRegistry.alignPopover)?.(props),
     renderBackgroundColorPopover: props =>
       (hostRegistry?.backgroundColorPopover ?? defaultRegistry.backgroundColorPopover)?.(props),
+    renderDataBlockPopover: props =>
+      (hostRegistry?.dataBlockPopover ?? defaultRegistry.dataBlockPopover)?.(props),
     renderFileEmbedPopover: props =>
       (hostRegistry?.fileEmbedPopover ?? defaultRegistry.fileEmbedPopover)?.(props),
     renderHeadingPopover: props =>

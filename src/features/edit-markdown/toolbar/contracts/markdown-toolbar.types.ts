@@ -1,10 +1,12 @@
 import type React from 'react';
 
+import type { DataBlockLanguage } from '@/entities/data-block';
 import type { EditorContentType, MarkdownEditorHostAdapters } from '@/entities/editor-core';
 import type {
   MarkdownToolbarPresetItemKey,
   MarkdownToolbarSectionKey,
 } from '@/entities/editor-core/model/toolbar-preset';
+import type { DataBlockPopoverLabels } from '@/features/edit-markdown/data-block';
 import type { FileEmbedApplyPayload } from '@/features/edit-markdown/file';
 import type { ColorStylePopoverLabels } from '@/features/edit-markdown/formatting';
 import type { ImageEmbedApplyPayload } from '@/features/edit-markdown/image';
@@ -53,6 +55,8 @@ export type MarkdownToolbarProps = {
 export type MarkdownToolbarUiLabels = {
   /** Label overrides for the text background color popover. */
   backgroundColorPopover?: Partial<ColorStylePopoverLabels>;
+  /** Label overrides for the data block popover. */
+  dataBlockPopover?: Partial<DataBlockPopoverLabels>;
   /** Label overrides for the grouped heading token popover. */
   headingPopover?: Partial<ToolbarTokenPopoverLabels>;
   /** Label overrides for the link embed popover. */
@@ -72,6 +76,7 @@ export type MarkdownToolbarUiLabels = {
 export type MarkdownToolbarPopoverRegistry = {
   alignPopover?: (props: AlignPopoverRenderProps) => React.ReactNode;
   backgroundColorPopover?: (props: TextColorPopoverRenderProps) => React.ReactNode;
+  dataBlockPopover?: (props: DataBlockPopoverRenderProps) => React.ReactNode;
   fileEmbedPopover?: (props: FileEmbedPopoverRenderProps) => React.ReactNode;
   headingPopover?: (props: ToolbarTokenPopoverProps) => React.ReactNode;
   imageEmbedModal?: (props: ImageEmbedModalRenderProps) => React.ReactNode;
@@ -113,6 +118,17 @@ export type LinkEmbedPopoverRenderProps = {
 export type AlignPopoverRenderProps = {
   /** Applies the selected block alignment. */
   onApply: (align: 'center' | 'left' | 'right', closePopover?: ClosePopover) => void;
+  onTriggerMouseDown?: React.MouseEventHandler<HTMLButtonElement>;
+  triggerClassName?: string;
+};
+
+/**
+ * Props passed to a custom data block popover renderer.
+ */
+export type DataBlockPopoverRenderProps = {
+  labels?: Partial<DataBlockPopoverLabels>;
+  /** Inserts an example of the selected block. */
+  onApply: (language: DataBlockLanguage, closePopover?: ClosePopover) => void;
   onTriggerMouseDown?: React.MouseEventHandler<HTMLButtonElement>;
   triggerClassName?: string;
 };

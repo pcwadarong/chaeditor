@@ -8,6 +8,7 @@ export type { SiteEmbedApplyPayload } from '@/features/edit-markdown/site-embed'
 export { SiteEmbedModal } from '@/features/edit-markdown/site-embed';
 export type {
   AlignPopoverRenderProps,
+  DataBlockPopoverRenderProps,
   FileEmbedPopoverRenderProps,
   ImageEmbedModalRenderProps,
   LinkEmbedPopoverRenderProps,
