@@ -74,6 +74,26 @@ title: 같은 원두도 우리는 시간이 달라요
 | 굵기 | 중간 | 굵게 |
 | 보관 | 바로 마시기 | 냉장고에서 일주일 |
 
+## 상황에 따라 어디로 가나
+
+\`\`\`branch
+title: 잎이 처진 화분 살펴보기
+? 흙이 말랐나요?
+- 예: 물 주기 | 아래로 물이 나올 때까지
+- 아니오: next
+? 햇빛이 드는 자리인가요?
+! - 아니오: 창가로 옮기기 | 하루 네 시간쯤
+- 예: 분갈이하기 | 뿌리가 찼을 수 있어요
+\`\`\`
+
+\`\`\`branch
+title: Long answers wrap, and one question is enough
+? When do you want to visit the library next town over?
+- A weekday before 18:00: Take bus 12 | It stops right in front of the library
+- A weekday evening: Ride a bike
+- The weekend: Walk along the river with a friend, and stop at the market on the way back home | 45 minutes
+\`\`\`
+
 ## 결과부터 볼게요
 
 \`\`\`stats

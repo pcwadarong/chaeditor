@@ -80,6 +80,34 @@ describe('data blocks', () => {
     ).toEqual(['1나 → 도서관책 신청', '2도서관책장 확인', '3도서관 ⇢ 나도착']);
   });
 
+  it('Under a branch, each answer must read with its result or the question it leads to', async () => {
+    await renderServer(
+      fence(
+        'branch',
+        '? Is it dry?',
+        '- Yes: Water it | Slowly',
+        '- No: next',
+        '? Is it dark?',
+        '- Yes: Move it',
+        '- No: Wait',
+      ),
+    );
+
+    const [questions, ...answerLists] = screen.getAllByRole('list');
+
+    expect(questions.children).toHaveLength(2);
+    expect(
+      answerLists.map(list =>
+        within(list)
+          .getAllByRole('listitem')
+          .map(item => item.textContent),
+      ),
+    ).toEqual([
+      ['YesWater itSlowly', 'No2→ 2. Is it dark?'],
+      ['YesMove it', 'NoWait'],
+    ]);
+  });
+
   it('Under a color header, only that figure must override the theme color', async () => {
     const body = await renderServer(
       [fence('flow', 'color: green', 'A -> B'), fence('flow', 'A -> B')].join('\n\n'),

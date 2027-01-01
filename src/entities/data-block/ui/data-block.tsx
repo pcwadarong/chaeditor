@@ -1,6 +1,7 @@
 import React, { type ComponentType, type CSSProperties } from 'react';
 
 import { BarsBlockView } from '@/entities/data-block/blocks/bars/view';
+import { BranchBlockView } from '@/entities/data-block/blocks/branch/view';
 import { CompareBlockView } from '@/entities/data-block/blocks/compare/view';
 import { FlowBlockView } from '@/entities/data-block/blocks/flow/view';
 import { SequenceBlockView } from '@/entities/data-block/blocks/sequence/view';
@@ -23,6 +24,7 @@ const dataBlockViews: {
   }>;
 } = {
   bars: BarsBlockView,
+  branch: BranchBlockView,
   compare: CompareBlockView,
   flow: FlowBlockView,
   sequence: SequenceBlockView,
