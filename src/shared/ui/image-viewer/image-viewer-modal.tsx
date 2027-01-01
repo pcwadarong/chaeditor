@@ -17,7 +17,6 @@ import {
   actionButtonClass,
   actionTextClass,
   actionTooltipClass,
-  actionTooltipPortalClass,
   activeThumbnailButtonStyle,
   draggingImageViewportStyle,
   IMAGE_VIEWER_NAVIGATION_ANIMATION_MS,
@@ -549,7 +548,6 @@ export const ImageViewerModal = ({
               contentClassName={actionTooltipClass}
               forceOpen={activeActionTooltip === labels.selectForFrameAriaLabel}
               openOnFocus={false}
-              portalClassName={actionTooltipPortalClass}
               preferredPlacement="bottom"
             >
               <button
@@ -636,7 +634,6 @@ export const ImageViewerModal = ({
                   contentClassName={actionTooltipClass}
                   forceOpen={activeActionTooltip === labels.zoomOutAriaLabel}
                   openOnFocus={false}
-                  portalClassName={actionTooltipPortalClass}
                   preferredPlacement="top"
                 >
                   <button
@@ -663,7 +660,6 @@ export const ImageViewerModal = ({
                   contentClassName={actionTooltipClass}
                   forceOpen={activeActionTooltip === labels.zoomInAriaLabel}
                   openOnFocus={false}
-                  portalClassName={actionTooltipPortalClass}
                   preferredPlacement="top"
                 >
                   <button
@@ -690,7 +686,6 @@ export const ImageViewerModal = ({
                   contentClassName={actionTooltipClass}
                   forceOpen={activeActionTooltip === labels.fitToScreenAriaLabel}
                   openOnFocus={false}
-                  portalClassName={actionTooltipPortalClass}
                   preferredPlacement="top"
                 >
                   <button
@@ -713,7 +708,6 @@ export const ImageViewerModal = ({
                     contentClassName={actionTooltipClass}
                     forceOpen={activeActionTooltip === labels.locateSourceAriaLabel}
                     openOnFocus={false}
-                    portalClassName={actionTooltipPortalClass}
                     preferredPlacement="top"
                   >
                     <button

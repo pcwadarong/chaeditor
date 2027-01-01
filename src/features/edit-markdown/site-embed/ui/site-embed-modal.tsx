@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useMemo, useRef, useState } from 'react';
-import { css, cx } from 'styled-system/css';
+import { css } from 'styled-system/css';
 
 import {
   type EmbedUrlReference,
   extractEmbedUrlReference,
 } from '@/entities/editor-core/model/site-embed';
+import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import { EmbedIcon } from '@/shared/ui/icons/app-icons';
 import { MarkdownSiteEmbed } from '@/shared/ui/markdown/markdown-site-embed';
 import { MarkdownVideo } from '@/shared/ui/markdown/markdown-video';
@@ -83,7 +84,7 @@ export const SiteEmbedModal = ({
   const triggerButton = (
     <button
       aria-label="Embed"
-      className={cx(embedTriggerClass, triggerClassName)}
+      className={overrideClasses(embedTriggerClass, triggerClassName)}
       onClick={handleOpen}
       onMouseDown={onTriggerMouseDown}
       ref={triggerRef}

@@ -1,7 +1,8 @@
 import React, { forwardRef } from 'react';
-import { cx, sva } from 'styled-system/css';
+import { sva } from 'styled-system/css';
 import type { RecipeVariantProps } from 'styled-system/types/recipe';
 
+import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import type {
   ButtonProps,
   ButtonSize,
@@ -209,13 +210,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonResolvedProps>(
     const renderContent = (labelContent: React.ReactNode) => (
       <>
         {leadingVisual && (
-          <span aria-hidden className={cx(styles.visual, leadingVisualClassName)}>
+          <span aria-hidden className={overrideClasses(styles.visual, leadingVisualClassName)}>
             {leadingVisual}
           </span>
         )}
-        <span className={cx(styles.label, labelClassName)}>{labelContent}</span>
+        <span className={overrideClasses(styles.label, labelClassName)}>{labelContent}</span>
         {trailingVisual && (
-          <span aria-hidden className={cx(styles.visual, trailingVisualClassName)}>
+          <span aria-hidden className={overrideClasses(styles.visual, trailingVisualClassName)}>
             {trailingVisual}
           </span>
         )}
@@ -236,7 +237,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonResolvedProps>(
           type?: string;
         } = {
         ...props,
-        className: cx(styles.root, className, child.props.className),
+        className: overrideClasses(overrideClasses(styles.root, className), child.props.className),
         children: renderContent(child.props.children),
       };
 
@@ -261,7 +262,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonResolvedProps>(
       <button
         {...props}
         ref={ref}
-        className={cx(styles.root, className)}
+        className={overrideClasses(styles.root, className)}
         type={type}
         disabled={props.disabled}
       >

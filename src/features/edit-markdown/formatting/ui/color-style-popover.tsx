@@ -108,14 +108,12 @@ const keySentenceButtonClass = css({
   gridColumn: '[1 / -1]',
   minHeight: '9',
   borderRadius: 'lg',
-  borderColor: 'border',
 });
 
 const colorButtonClass = css({
   minWidth: '9',
   minHeight: '9',
   borderRadius: 'lg',
-  borderColor: 'border',
   px: '0',
 });
 

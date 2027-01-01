@@ -138,11 +138,11 @@ export const viewerTopActionLabelClass = css({
 
 export const viewerControlButtonClass = css({
   color: 'white',
-  backgroundColor: '[rgb(15 23 42 / 0.52)]',
+  background: '[rgb(15 23 42 / 0.52)]',
   borderRadius: 'full',
   zIndex: '8',
   _hover: {
-    backgroundColor: '[rgb(15 23 42 / 0.64)]',
+    background: '[rgb(15 23 42 / 0.64)]',
   },
 });
 
@@ -173,20 +173,9 @@ export const actionBarClass = css({
 
 export const actionTooltipClass = css({
   whiteSpace: 'nowrap',
-  px: '3',
-  py: '1.5',
-  borderRadius: 'full',
-  backgroundColor: '[rgb(15 23 42 / 0.92)]',
-  color: 'white',
-  fontSize: 'xs',
-  lineHeight: 'tight',
   pointerEvents: 'none',
   zIndex: '1300',
   animation: '[image-viewer-tooltip-fade 180ms ease-out]',
-});
-
-export const actionTooltipPortalClass = css({
-  zIndex: '[2147483647]',
 });
 
 export const actionButtonClass = css({

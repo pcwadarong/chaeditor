@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useRef, useState } from 'react';
-import { css, cx } from 'styled-system/css';
+import { css } from 'styled-system/css';
 
 import type { EditorContentType, UploadEditorVideo } from '@/entities/editor-core';
 import {
@@ -11,6 +11,7 @@ import {
 } from '@/entities/editor-core/model/editor-video-policy';
 import type { VideoEmbedApplyPayload } from '@/features/edit-markdown/video';
 import { extractVideoEmbedReference } from '@/features/edit-markdown/video';
+import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import { YoutubeIcon } from '@/shared/ui/icons/app-icons';
 import type { ClosePopover } from '@/shared/ui/popover/popover';
 import { useMarkdownPrimitives } from '@/shared/ui/primitive-registry/markdown-primitive-registry';
@@ -205,7 +206,7 @@ export const VideoEmbedModal = ({
       {isOpen ? (
         <button
           aria-label="Video"
-          className={cx(videoTriggerClass, triggerClassName)}
+          className={overrideClasses(videoTriggerClass, triggerClassName)}
           onClick={handleOpen}
           onMouseDown={onTriggerMouseDown}
           ref={triggerRef}
@@ -217,7 +218,7 @@ export const VideoEmbedModal = ({
         <Tooltip content="Video" preferredPlacement="top">
           <button
             aria-label="Video"
-            className={cx(videoTriggerClass, triggerClassName)}
+            className={overrideClasses(videoTriggerClass, triggerClassName)}
             onClick={handleOpen}
             onMouseDown={onTriggerMouseDown}
             ref={triggerRef}

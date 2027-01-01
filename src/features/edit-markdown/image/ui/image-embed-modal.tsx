@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useRef, useState } from 'react';
-import { cx } from 'styled-system/css';
+import {} from 'styled-system/css';
 
 import type { HostImageRenderer, UploadEditorImage } from '@/entities/editor-core';
 import type { EditorContentType } from '@/entities/editor-core/model/content-types';
@@ -32,6 +32,7 @@ import { ImageEmbedModalEditor } from '@/features/edit-markdown/image/ui/image-e
 import { ImageEmbedModalEmptyState } from '@/features/edit-markdown/image/ui/image-embed-modal-empty-state';
 import { ImageEmbedModalHeader } from '@/features/edit-markdown/image/ui/image-embed-modal-header';
 import { ImageEmbedModalUrlPanel } from '@/features/edit-markdown/image/ui/image-embed-modal-url-panel';
+import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import { ImageIcon } from '@/shared/ui/icons/app-icons';
 import type { ClosePopover } from '@/shared/ui/popover/popover';
 import { useMarkdownPrimitives } from '@/shared/ui/primitive-registry/markdown-primitive-registry';
@@ -338,7 +339,7 @@ export const ImageEmbedModal = ({
   const triggerButton = (
     <Button
       aria-label="Image"
-      className={cx(triggerButtonClass, triggerClassName)}
+      className={overrideClasses(triggerButtonClass, triggerClassName)}
       onClick={event => {
         event.currentTarget.blur();
         setIsOpen(true);

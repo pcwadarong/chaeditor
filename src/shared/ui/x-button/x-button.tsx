@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
-import { css, cx } from 'styled-system/css';
+import { css } from 'styled-system/css';
 
+import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import {
   Button,
   type ButtonSize,
@@ -46,7 +47,7 @@ export const XButton = React.forwardRef<HTMLButtonElement, XButtonProps>(
       variant={variant}
       {...props}
     >
-      <span aria-hidden className={cx(glyphClass, glyphClassName)}>
+      <span aria-hidden className={overrideClasses(glyphClass, glyphClassName)}>
         +
       </span>
     </Button>

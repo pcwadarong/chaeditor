@@ -1,6 +1,7 @@
 import React from 'react';
-import { cva, cx } from 'styled-system/css';
+import { cva } from 'styled-system/css';
 
+import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import type { InputProps } from '@/shared/ui/primitive-registry/markdown-primitive-props';
 import { disabledFieldStyles, focusVisibleRingStyles } from '@/shared/ui/styles/primitive-theme';
 
@@ -11,7 +12,7 @@ export type { InputProps };
  */
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, ...props }, ref) => (
-    <input {...props} className={cx(inputRecipe(), className)} ref={ref} />
+    <input {...props} className={overrideClasses(inputRecipe(), className)} ref={ref} />
   ),
 );
 

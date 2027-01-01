@@ -22,4 +22,14 @@ describe('Textarea', () => {
     fireEvent.change(textarea, { target: { value: 'First line\nSecond line' } });
     expect(textarea.style.height).toBe('56px');
   });
+
+  it('Under a caller that sets the padding, Textarea must leave out its own padding classes', () => {
+    render(<Textarea aria-label="Content" className="px_0 py_0" />);
+
+    const classNames = screen.getByLabelText('Content').className.split(' ');
+
+    expect(classNames).toEqual(expect.arrayContaining(['px_0', 'py_0', 'w_full']));
+    expect(classNames).not.toContain('px_3');
+    expect(classNames).not.toContain('py_2');
+  });
 });
