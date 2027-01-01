@@ -188,12 +188,17 @@ export const parseNumberedItem = ({
 };
 
 /**
+ * Fails a block with its errors in line order.
+ */
+export const toFailure = (errors: DataBlockError[]) => ({
+  errors: [...errors].sort((left, right) => left.line - right.line),
+  ok: false as const,
+});
+
+/**
  * Returns the block only when every line parsed, so a reader never sees a partial diagram.
  */
 export const toParseResult = <TBlock>(
   block: TBlock,
   errors: DataBlockError[],
-): ParseResult<TBlock> =>
-  errors.length > 0
-    ? { errors: [...errors].sort((left, right) => left.line - right.line), ok: false }
-    : { block, ok: true };
+): ParseResult<TBlock> => (errors.length > 0 ? toFailure(errors) : { block, ok: true });

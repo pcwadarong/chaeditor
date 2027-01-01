@@ -1,8 +1,15 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import React from 'react';
-import { renderToReadableStream } from 'react-dom/server';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToReadableStream, renderToString } from 'react-dom/server';
 
-import { DATA_BLOCK_LANGUAGES, DATA_BLOCK_SYNTAX_GUIDE } from '@/entities/data-block';
+import {
+  DATA_BLOCK_LANGUAGES,
+  DATA_BLOCK_SYNTAX_GUIDE,
+  getDataBlockExample,
+  parseDataBlock,
+} from '@/entities/data-block';
+import { MarkdownDataBlock } from '@/entities/data-block/ui/data-block';
 import { MarkdownRenderer } from '@/shared/ui/markdown/markdown-renderer';
 import { MarkdownEditor } from '@/widgets/editor';
 
@@ -126,6 +133,84 @@ describe('data blocks', () => {
     expect(screen.getByLabelText('Code block: steps')).toHaveTextContent(
       '1. Collect 3. Pick <b>one</b>',
     );
+  });
+
+  it('Under an svg block, the drawing must have its name and print the note', async () => {
+    const body = await renderServer(getDataBlockExample('svg'));
+
+    expect(screen.getByRole('img')).toHaveAccessibleName(
+      'The desk gets more light next to the window',
+    );
+    expect(body.querySelector('figure svg + p')).toHaveTextContent(
+      'The dashed line is how far the sun reaches at noon',
+    );
+  });
+
+  it('Under the same drawing twice, ids must not repeat and every reference must resolve', async () => {
+    const drawing = fence(
+      'svg',
+      'title: A',
+      '<svg viewBox="0 0 360 200">',
+      '<defs><linearGradient id="paint"><stop stop-color="red" /></linearGradient></defs>',
+      '<rect width="10" height="10" fill="url(#paint)" />',
+      '<g class="accent"><path class="arrow" d="M0 0h10" /></g>',
+      '</svg>',
+    );
+    const body = await renderServer([drawing, drawing].join('\n\n'));
+    const ids = Array.from(body.querySelectorAll('svg [id]'), element => element.id);
+    const svgs = Array.from(body.querySelectorAll('figure svg'));
+
+    expect(new Set(ids).size).toBe(ids.length);
+    svgs.forEach(svg => {
+      const references = Array.from(
+        svg.outerHTML.matchAll(/(?:fill|marker-end)="url\(#([^)]+)\)"/g),
+        ([, id]) => id,
+      );
+
+      expect(references).toHaveLength(2);
+      references.forEach(id => expect(svg.querySelector(`[id="${id}"]`)).not.toBeNull());
+    });
+    expect(svgs[0].querySelector('path[marker-end]')?.getAttribute('marker-end')).toContain(
+      'arrow-accent',
+    );
+  });
+
+  it('Under hydration, the browser must accept the server output of an svg block', async () => {
+    const body = getDataBlockExample('svg').split('\n').slice(1, -1).join('\n');
+    const result = parseDataBlock('svg', body);
+
+    if (!result.ok) throw new Error(JSON.stringify(result.errors));
+
+    const element = <MarkdownDataBlock block={result.block} />;
+    const container = document.createElement('div');
+    const onRecoverableError = vi.fn();
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    container.innerHTML = renderToString(element);
+    const serverHtml = container.innerHTML;
+    const root = await act(async () => hydrateRoot(container, element, { onRecoverableError }));
+
+    expect(container.innerHTML).toBe(serverHtml);
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(consoleError).not.toHaveBeenCalled();
+
+    await act(async () => root.unmount());
+    consoleError.mockRestore();
+  });
+
+  it('Under a broken svg block, the source must stay visible with the reason', async () => {
+    await renderServer(fence('svg', 'title: A', '<svg viewBox="0 0 1 1">', '<g>', '</svg>'));
+
+    expect(screen.getByText('svg: line 4: expected </g>, found </svg>')).toBeInTheDocument();
+    expect(screen.getByLabelText('Code block: svg')).toHaveTextContent('title: A');
+  });
+
+  it('Under svg code without a header, the output must be a code block without an error', async () => {
+    const body = await renderServer(fence('svg', '<svg viewBox="0 0 1 1">', '<path />', '</svg>'));
+
+    expect(screen.getByLabelText('Code block: svg')).toHaveTextContent('<path />');
+    expect(listBlocks(body)).toEqual([]);
+    expect(body.querySelector('[data-markdown-data-block-error]')).toBeNull();
   });
 
   it('Under a missing value, trend must leave a gap and name it instead of drawing 0', async () => {

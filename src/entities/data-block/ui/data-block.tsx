@@ -8,6 +8,7 @@ import { SequenceBlockView } from '@/entities/data-block/blocks/sequence/view';
 import { ShareBlockView } from '@/entities/data-block/blocks/share/view';
 import { StatsBlockView } from '@/entities/data-block/blocks/stats/view';
 import { StepsBlockView } from '@/entities/data-block/blocks/steps/view';
+import { SvgBlockView } from '@/entities/data-block/blocks/svg/view';
 import { TrendBlockView } from '@/entities/data-block/blocks/trend/view';
 import type { DataBlock, DataBlockLanguage } from '@/entities/data-block/model/registry';
 import type { DataBlockError } from '@/entities/data-block/model/types';
@@ -31,6 +32,7 @@ const dataBlockViews: {
   share: ShareBlockView,
   stats: StatsBlockView,
   steps: StepsBlockView,
+  svg: SvgBlockView,
   trend: TrendBlockView,
 };
 

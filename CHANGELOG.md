@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `svg` data block: one hand-drawn `<svg>` under a `title:` or a `note:`, with the
+  colors and text sizes of the other blocks. Only allowed tags and attributes are
+  kept. An `svg` fence without either header stays code, as before.
+
 ### Changed
 
 - The default focus ring is the primary color instead of a pale blue that was hard

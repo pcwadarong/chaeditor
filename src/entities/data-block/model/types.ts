@@ -18,7 +18,12 @@ export type NumberedItem = {
 
 export type ParseResult<TBlock> =
   | { block: TBlock; ok: true }
-  | { errors: DataBlockError[]; ok: false };
+  | {
+      errors: DataBlockError[];
+      /** The fence was never written as a block, so it shows as code without the errors. */
+      isPlainCode?: boolean;
+      ok: false;
+    };
 
 /**
  * Everything about a block except how it looks. Kept free of React so `chaeditor/core` can use it.

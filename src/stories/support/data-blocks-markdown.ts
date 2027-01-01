@@ -288,6 +288,102 @@ Oct 19: 320
 Oct 20: 340
 \`\`\`
 
+## 직접 그려야 보이는 것
+
+\`\`\`svg
+title: 책상을 창가로 옮기면 낮에 불을 켜지 않아도 돼요
+note: 점선은 정오에 햇빛이 닿는 곳이고, 벽에서 1.2m예요. 벽 색은 실제로 칠한 색이에요
+<svg viewBox="0 0 360 194">
+  <g>
+    <text class="bold mid" x="84" y="18">옮기기 전</text>
+    <rect x="8" y="32" width="152" height="14" fill="#e8d9b5" />
+    <rect class="box" x="8" y="46" width="152" height="140" />
+    <line class="thick sub" x1="8" y1="84" x2="8" y2="148" />
+    <line class="dash sub" x1="76" y1="46" x2="76" y2="186" />
+    <text class="small sub" x="18" y="120">창문</text>
+    <rect class="box sub" x="96" y="94" width="52" height="44" />
+    <text class="small sub mid" x="122" y="120">책상</text>
+  </g>
+  <g transform="translate(192 0)">
+    <text class="bold mid" x="84" y="18">옮긴 뒤</text>
+    <rect x="8" y="32" width="152" height="14" fill="#e8d9b5" />
+    <rect class="box" x="8" y="46" width="152" height="140" />
+    <line class="thick sub" x1="8" y1="84" x2="8" y2="148" />
+    <line class="dash sub" x1="76" y1="46" x2="76" y2="186" />
+    <rect class="box accent" x="16" y="94" width="52" height="44" />
+    <text class="small accent bold mid" x="42" y="120">책상</text>
+  </g>
+  <path class="arrow" d="M166 116H194" />
+</svg>
+\`\`\`
+
+\`\`\`svg
+title: (3, 2)는 오른쪽으로 3칸, 위로 2칸 간 곳이에요
+<svg viewBox="0 0 360 236">
+  <desc>가로축과 세로축이 있는 좌표 평면에 점 하나가 있고, 두 축까지 점선이 이어져 있어요.</desc>
+  <g class="arrow">
+    <path d="M40 200H332" />
+    <path d="M60 220V28" />
+  </g>
+  <g class="sub small">
+    <text class="end" x="52" y="215">0</text>
+    <g class="mid">
+      <text x="120" y="218">1</text>
+      <text x="180" y="218">2</text>
+      <text x="240" y="218">3</text>
+      <text x="300" y="218">4</text>
+    </g>
+    <g class="end">
+      <text x="50" y="144">1</text>
+      <text x="50" y="84">2</text>
+    </g>
+  </g>
+  <text x="340" y="205">x</text>
+  <text class="mid" x="60" y="17">y</text>
+  <g class="dash accent">
+    <path d="M240 200V80" />
+    <path d="M60 80H240" />
+  </g>
+  <circle class="accent" cx="240" cy="80" r="6" />
+  <text class="big bold accent" x="252" y="72">(3, 2)</text>
+</svg>
+\`\`\`
+
+\`\`\`svg
+title: Ease-out covers most of the distance early, then slows down
+note: Both take 0.5 seconds. Each dot is the position after another 0.1 seconds
+color: green
+<svg viewBox="0 0 360 276">
+  <g class="arrow">
+    <path d="M40 200H344" />
+    <path d="M40 200V16" />
+  </g>
+  <text class="small sub end" x="344" y="218">Time</text>
+  <text class="small sub" x="48" y="22">Distance</text>
+  <path class="dash sub" d="M40 200L320 40" />
+  <text class="small sub" x="206" y="130">Steady speed</text>
+  <path class="thick accent" d="M40 200C40 112 130 40 320 40" />
+  <text class="bold accent" x="76" y="60">Ease-out</text>
+  <text class="small sub" x="40" y="246">Position</text>
+  <g class="accent">
+    <circle cx="40" cy="264" r="4" />
+    <circle cx="223" cy="264" r="4" />
+    <circle cx="275" cy="264" r="4" />
+    <circle cx="302" cy="264" r="4" />
+    <circle cx="316" cy="264" r="4" />
+    <circle cx="320" cy="264" r="4" />
+  </g>
+</svg>
+\`\`\`
+
+An \`svg\` fence without \`title:\` or \`note:\` stays code.
+
+\`\`\`svg
+<svg viewBox="0 0 24 24">
+  <path d="M4 12h16" />
+</svg>
+\`\`\`
+
 ## 색 고르기
 
 \`\`\`steps

@@ -402,7 +402,7 @@ export const createMarkdownComponents = ({
         </div>
       );
 
-      return dataBlock ? (
+      return dataBlock && !dataBlock.isPlainCode ? (
         <>
           <MarkdownDataBlockErrors errors={dataBlock.errors} language={language} />
           {codeBlock}

@@ -6,6 +6,7 @@ import { sequenceDefinition } from '@/entities/data-block/blocks/sequence/defini
 import { shareDefinition } from '@/entities/data-block/blocks/share/definition';
 import { statsDefinition } from '@/entities/data-block/blocks/stats/definition';
 import { stepsDefinition } from '@/entities/data-block/blocks/steps/definition';
+import { svgDefinition } from '@/entities/data-block/blocks/svg/definition';
 import { trendDefinition } from '@/entities/data-block/blocks/trend/definition';
 import type { DataBlockDefinition, ParseResult } from '@/entities/data-block/model/types';
 
@@ -20,6 +21,7 @@ export const dataBlockDefinitions = [
   trendDefinition,
   shareDefinition,
   statsDefinition,
+  svgDefinition,
 ] as const;
 
 type BlockOf<TDefinition> = TDefinition extends DataBlockDefinition<infer TBlock> ? TBlock : never;
