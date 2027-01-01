@@ -665,6 +665,8 @@ describe('svg', () => {
     'text-anchor="middle"',
     'r="50%"',
     'id="그림-1:a"',
+    'marker-end="none"',
+    'clip-path="none"',
   ])('Under the attribute %s, the parser must keep the value', attribute => {
     const [, name, value] = attribute.match(/^([\w-]+)="([\s\S]*)"$/) ?? [];
 

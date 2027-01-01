@@ -84,7 +84,7 @@ const sanitizeValue = (name: string, rawValue: string) => {
 
     if (id) return `url(#${id})`;
 
-    return isPaint && colorPattern.test(value) ? value : null;
+    return value === 'none' || (isPaint && colorPattern.test(value)) ? value : null;
   }
 
   return (name === 'id' ? idPattern : plainValuePattern).test(value) ? value : null;
