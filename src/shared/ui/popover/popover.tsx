@@ -15,7 +15,7 @@ import type {
   ClosePopover,
   PopoverProps,
 } from '@/shared/ui/primitive-registry/markdown-primitive-props';
-import { focusVisibleRingStyles } from '@/shared/ui/styles/primitive-theme';
+import { focusVisibleStyle } from '@/shared/ui/styles/primitive-theme';
 import { srOnlyClass } from '@/shared/ui/styles/sr-only-style';
 import { Tooltip } from '@/shared/ui/tooltip/tooltip';
 
@@ -229,12 +229,11 @@ const rootClass = css({
   position: 'relative',
 });
 
-const triggerButtonClass = css({
+const triggerButtonClass = css(focusVisibleStyle, {
   _hover: {
     color: 'primary',
   },
   _focusVisible: {
-    ...focusVisibleRingStyles,
     color: 'primary',
   },
 });

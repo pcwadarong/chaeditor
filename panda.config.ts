@@ -8,6 +8,13 @@ import {
 const withCssVar = (variableName: string, fallbackValue: string) =>
   `var(${variableName}, ${fallbackValue})`;
 
+/**
+ * Falls back to the host's primary color first, so a host that sets only `primary` does not get a
+ * focus ring or a hover color in the default blue.
+ */
+const withPrimaryFallback = (variableName: string, fallbackValue: string) =>
+  withCssVar(variableName, withCssVar(CHAEDITOR_THEME_VARIABLES.primary, fallbackValue));
+
 export default defineConfig({
   preflight: true,
   jsxFramework: 'react',
@@ -200,11 +207,11 @@ export default defineConfig({
           },
           primaryHover: {
             value: {
-              base: withCssVar(
+              base: withPrimaryFallback(
                 CHAEDITOR_THEME_VARIABLES.primaryHover,
                 CHAEDITOR_THEME_DEFAULTS.light.primaryHover,
               ),
-              _dark: withCssVar(
+              _dark: withPrimaryFallback(
                 CHAEDITOR_THEME_VARIABLES.primaryHover,
                 CHAEDITOR_THEME_DEFAULTS.dark.primaryHover,
               ),
@@ -212,11 +219,11 @@ export default defineConfig({
           },
           focusRing: {
             value: {
-              base: withCssVar(
+              base: withPrimaryFallback(
                 CHAEDITOR_THEME_VARIABLES.focusRing,
                 CHAEDITOR_THEME_DEFAULTS.light.focusRing,
               ),
-              _dark: withCssVar(
+              _dark: withPrimaryFallback(
                 CHAEDITOR_THEME_VARIABLES.focusRing,
                 CHAEDITOR_THEME_DEFAULTS.dark.focusRing,
               ),

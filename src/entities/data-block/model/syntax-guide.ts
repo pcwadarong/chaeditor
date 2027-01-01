@@ -19,7 +19,7 @@ ${questionRows.join('\n')}
 
 ## Rules for every block
 
-- Write one item per line. Labels can be in any language. Do not use Markdown or HTML inside a block.
+- Write one item per line. Labels can be in any language. Do not use Markdown or HTML inside a block. \`svg\` is the one block that holds a tag instead of lines, so \`! \`, \`%%\`, and the line limit do not apply to its drawing.
 - \`title: text\` is optional and goes before the first content line, like every other \`key: value\` header.
 - \`color: name\` is optional and sets the color of the block: red, orange, yellow, green, blue, purple, or gray. Without it, the block uses the theme color. Use one color for one meaning across a document. Charts that give each part its own color ignore it.
 - Start one line with \`! \` to highlight it. Only one line per block, and not in \`flow\`. Charts with \`series:\` highlight a name instead of a line.

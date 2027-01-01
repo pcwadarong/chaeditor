@@ -7,8 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `svg` data block: one hand-drawn `<svg>` under a `title:` or a `note:`, with the
+  colors and text sizes of the other blocks. Only allowed tags and attributes are
+  kept. An `svg` fence without either header stays code, as before.
+
 ### Changed
 
+- The default focus ring is the primary color instead of a pale blue that was hard
+  to see on white. A host that sets only `primary` gets a ring in that color, and
+  `focusRing` still overrides it.
 - `className` and the other class props of `Button`, `Input`, `Textarea`, `Modal`,
   `Popover`, and `Tooltip` replace the default Panda class for the same property
   instead of sitting next to it. A Panda class you pass now always applies;
@@ -30,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Disabled buttons, inputs, and textareas are faded and show the `not-allowed`
   cursor where it applies. The classes were on the elements, but the package CSS
   did not have their rules.
+- Buttons, inputs, textareas, and popover triggers show the focus ring of the theme
+  instead of the browser's, and the primary button changes color on hover. Their
+  rules were missing from the package CSS too.
 
 ## [0.4.0] - 2027-01-02
 

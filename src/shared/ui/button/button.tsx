@@ -9,11 +9,7 @@ import type {
   ButtonTone,
   ButtonVariant,
 } from '@/shared/ui/primitive-registry/markdown-primitive-props';
-import {
-  disabledButtonStyle,
-  focusVisibleRingStyles,
-  primaryHoverBackground,
-} from '@/shared/ui/styles/primitive-theme';
+import { disabledButtonStyle, focusVisibleStyle } from '@/shared/ui/styles/primitive-theme';
 
 export type { ButtonProps, ButtonSize, ButtonTone, ButtonVariant };
 
@@ -45,9 +41,7 @@ export const buttonRecipe = sva({
       cursor: 'pointer',
       transition: 'colors',
       letterSpacing: '[-0.01em]',
-      _focusVisible: {
-        ...focusVisibleRingStyles,
-      },
+      ...focusVisibleStyle,
       ...disabledButtonStyle,
     },
     label: {
@@ -141,7 +135,7 @@ export const buttonRecipe = sva({
           background: 'primary',
           color: 'primaryContrast',
           borderColor: 'transparent',
-          _hover: { background: primaryHoverBackground },
+          _hover: { background: 'primaryHover' },
         },
       },
     },

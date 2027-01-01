@@ -496,6 +496,195 @@ describe('sumCells', () => {
   });
 });
 
+describe('svg', () => {
+  const shape = '<path d="M0 0h10" />';
+  const drawing = (...content: string[]) => [
+    'title: A drawing',
+    '<svg viewBox="0 0 360 200">',
+    ...content,
+    '</svg>',
+  ];
+  /** Returns the elements inside the `<svg>` tag. */
+  const parseContent = (...content: string[]) => {
+    const block = parseOk('svg', ...drawing(...content));
+
+    if (block.type !== 'svg') throw new Error(block.type);
+
+    return block.root.children;
+  };
+
+  it('Under a title and a note, the parser must return the label, the note, and the width', () => {
+    expect(
+      parseOk(
+        'svg',
+        ...drawing('<text class="bold mid accent" x="1">A &amp; B &lt;</text>'),
+        'note: 1 > 0',
+      ),
+    ).toEqual({
+      color: undefined,
+      label: 'A drawing',
+      note: '1 > 0',
+      root: {
+        attributes: { viewBox: '0 0 360 200' },
+        children: [
+          {
+            attributes: { x: '1' },
+            children: ['A & B <'],
+            marks: ['accent', 'bold', 'mid'],
+            tag: 'text',
+          },
+        ],
+        marks: [],
+        tag: 'svg',
+      },
+      title: 'A drawing',
+      type: 'svg',
+      width: 360,
+    });
+  });
+
+  it.each([
+    ['only a note', ['note: Below', `<svg viewBox="0 0 1 1">${shape}</svg>`], 'Below'],
+    ['an inner title', drawing(`<title> Inner\n name </title>${shape}`), 'Inner name'],
+  ])('Under %s, the parser must use it as the label', (_, body, expected) => {
+    expect(parseOk('svg', ...body)).toMatchObject({ label: expected });
+  });
+
+  it.each([
+    ['one tag', [`<svg viewBox="0 0 1 1">${shape}</svg>`]],
+    ['a tag with its own title', [`<svg viewBox="0 0 1 1"><title>A</title>${shape}</svg>`]],
+    ['broken code', ['<svg>', '<path']],
+    ['a component', ['const Icon = () => (', '  <svg {...props} />', ');']],
+  ])('Under %s without a header, the fence must stay code and name the header', (_, body) => {
+    expect(parseDataBlock('svg', lines(...body))).toMatchObject({ isPlainCode: true, ok: false });
+    expect(parseErrors('svg', ...body)).toEqual([
+      '1: without "title:" or "note:" this stays code. Add one to draw it, or write ```xml for code',
+    ]);
+  });
+
+  it.each([
+    ['no tag', ['title: A', 'Hello'], '2: expected one <svg> tag and nothing else'],
+    ['no content', ['title: A'], '1: the block has no content'],
+    [
+      'an empty title',
+      ['title:', '<svg viewBox="0 0 1 1"><path /></svg>'],
+      '1: "title:" needs a value',
+    ],
+    ['another root', ['title: A', '<g></g>'], '2: expected <svg>, found <g>'],
+    ['two tags', [...drawing(shape), '<svg />'], '5: only one <svg> tag fits in a block'],
+    [
+      'a late title',
+      [...drawing(shape).slice(1), 'note: B', 'title: A'],
+      '5: "title:" must come before the first content line',
+    ],
+    ['an unclosed tag', drawing('<g>', shape), '5: expected </g>, found </svg>'],
+    [
+      'an unclosed svg',
+      ['title: A', '', '<svg viewBox="0 0 1 1">', shape],
+      '3: <svg> is never closed',
+    ],
+    [
+      'an unquoted value',
+      drawing(shape, '<rect x=1 />'),
+      '4: <rect> is not complete, write every attribute as name="value" and end it with ">"',
+    ],
+    [
+      'a loose "<"',
+      drawing('<text>1 < 2</text>'),
+      '3: unexpected "<", write "&lt;" for the character',
+    ],
+    [
+      'no viewBox',
+      ['title: A', '<svg width="10">', shape, '</svg>'],
+      '2: <svg> needs a size, such as viewBox="0 0 360 200"',
+    ],
+    [
+      'nothing visible',
+      drawing('<defs><path /></defs>', '<image />'),
+      '2: nothing to draw, add a shape or a text',
+    ],
+    ['deep nesting', drawing('<g>'.repeat(5000)), '3: tags are nested more than 30 deep'],
+  ])('Under %s, the parser must report the line', (_, body, message) => {
+    expect(parseErrors('svg', ...body)).toEqual([message]);
+  });
+
+  it.each([
+    '<script>if (a < b) alert(1)</script>',
+    '<style>@import url(https://example.com); text { fill: red }</style>',
+    '<foreignObject><div>A</div></foreignObject>',
+    '<image href="https://example.com/a.png" />',
+    '<use href="#a" />',
+    '<a href="https://example.com"><text>A</text></a>',
+    '<animate attributeName="x" />',
+    '<set attributeName="onclick" to="alert(1)" />',
+    '<!-- A -->',
+  ])('Under %s, the parser must remove it with its content', removed => {
+    expect(parseContent(removed, shape)).toEqual(parseContent(shape));
+  });
+
+  it.each([
+    'onclick="alert(1)"',
+    'ONLOAD="alert(1)"',
+    'style="fill: red"',
+    'href="#a"',
+    'xlink:href="https://example.com"',
+    'class="red button"',
+    'stroke-width="9"',
+    'fill="url(https://example.com/a.svg#b)"',
+    'fill="&#117;rl(//example.com#b)"',
+    'clip-path="url( \'//example.com#b\' )"',
+    'marker-end="url(other.svg#b)"',
+    'opacity="url(#a) url(//example.com)"',
+    'id="a) url(b"',
+  ])('Under the attribute %s, the parser must remove only the attribute', attribute => {
+    expect(parseContent(`<path ${attribute} d="M0 0h10" />`)).toEqual(parseContent(shape));
+  });
+
+  it('Under color values, the parser must keep them on shapes and remove them from text', () => {
+    expect(
+      parseContent(
+        '<rect fill="#abc" stroke="rgb(1 2 3 / 50%)" />',
+        '<circle fill="url(\'#paint\')" />',
+        '<text fill="red" stroke="red" opacity="0.1">A<tspan fill="red">B</tspan></text>',
+      ),
+    ).toEqual([
+      expect.objectContaining({ attributes: { fill: '#abc', stroke: 'rgb(1 2 3 / 50%)' } }),
+      expect.objectContaining({ attributes: { fill: 'url(#paint)' } }),
+      expect.objectContaining({
+        attributes: {},
+        children: ['A', expect.objectContaining({ attributes: {} })],
+      }),
+    ]);
+  });
+
+  it('Under entities, the parser must decode the known ones and keep the rest as written', () => {
+    expect(parseContent('<text>&#65;&#x42;&quot;&nbsp;&constructor;&#x110000;</text>')).toEqual([
+      expect.objectContaining({ children: ['AB"&nbsp;&constructor;&#x110000;'] }),
+    ]);
+  });
+
+  it('Under a file header before the tag, the parser must skip it', () => {
+    expect(
+      parseErrors(
+        'svg',
+        'title: A',
+        '<?xml version="1.0"?>',
+        '<!DOCTYPE svg>',
+        ...drawing(shape).slice(1),
+      ),
+    ).toEqual([]);
+  });
+
+  it('Under a fence that stays code, validateDataBlocks must report it, and xml must pass', () => {
+    const code = `<svg viewBox="0 0 1 1">${shape}</svg>`;
+
+    expect(validateDataBlocks(lines('Text', '```svg', code, '```'))).toEqual([
+      expect.objectContaining({ language: 'svg', line: 3 }),
+    ]);
+    expect(validateDataBlocks(lines('```xml', code, '```'))).toEqual([]);
+  });
+});
+
 describe('validateDataBlocks', () => {
   it('Under broken blocks, validateDataBlocks must report lines of the whole document', () => {
     const markdown = lines(

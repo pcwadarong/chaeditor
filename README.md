@@ -137,10 +137,39 @@ Next town library --> My library: Book arrives
 | `trend`         | which way a number moves over time, up to five lines                 |
 | `share`         | how much of the whole each part takes (donut or flat bar)            |
 | `stats`         | the few results to read first                                        |
+| `svg`           | what a shape, a position, or a movement looks like                   |
 
 In the editor, the **Data block** toolbar button lists every block with the question it answers and inserts an example to edit.
 
 Blocks use your theme color. Add `color: green` at the top of a block to pick another: red, orange, yellow, green, blue, purple, or gray. Charts that color each part, such as a donut or stacked bars, use one fixed set of colors, ordered so that neighboring parts stay apart with red-green color blindness.
+
+### Your own drawing
+
+An `svg` block shows one `<svg>` tag you wrote yourself, with the colors and text sizes of the other blocks.
+
+````md
+```svg
+title: The desk gets more light next to the window
+note: The dashed line is how far the sun reaches at noon
+<svg viewBox="0 0 360 120">
+  <rect class="box" x="20" y="20" width="320" height="80" />
+  <line class="dash sub" x1="170" y1="20" x2="170" y2="100" />
+  <path class="arrow" d="M300 60H130" />
+  <rect class="box accent" x="60" y="40" width="60" height="40" />
+  <text class="accent bold small mid" x="90" y="64">Desk</text>
+</svg>
+```
+````
+
+- Write `title:`, `note:`, or both. They name the drawing for screen readers, and `note:` is printed under it.
+- **Without `title:` or `note:` the fence stays code**, so `svg` code in documents you already have does not change. `validateDataBlocks` reports such a fence. To show SVG code on purpose, use the language `xml`.
+- Pick colors and sizes by name in `class`. Shapes: `box`, `line`, `arrow`, `dash`, `thick`. Colors: `accent`, `sub` (lighter gray), or none, which draws dark gray lines and text in the text color. Text: `bold`, `small`, `big`, `mid`, `end`.
+- Put only short names and numbers in the drawing. Write explanations in the text of the document.
+- `fill` and `stroke` with a color value work on shapes only. Use them to show a real color, such as wallpaper, because they do not change in dark mode.
+- Make the `viewBox` 360 wide, so the text stays readable on a phone. The drawing never grows past its `viewBox` width.
+- Tags and attributes outside the allowed list are removed: scripts, styles, images, links, animations, event handlers, and outside addresses. The full list is in `DATA_BLOCK_SYNTAX_GUIDE`.
+
+### Blocks written by a model
 
 To let a model write them, put the syntax guide in its prompt and check the result before saving:
 

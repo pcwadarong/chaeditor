@@ -6,7 +6,7 @@ import { cva } from 'styled-system/css';
 import { attachRef } from '@/shared/lib/react/attach-ref';
 import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import type { TextareaProps } from '@/shared/ui/primitive-registry/markdown-primitive-props';
-import { disabledFieldStyle, focusVisibleRingStyles } from '@/shared/ui/styles/primitive-theme';
+import { disabledFieldStyle, focusVisibleFieldStyle } from '@/shared/ui/styles/primitive-theme';
 
 export type { TextareaProps };
 
@@ -89,10 +89,7 @@ const textareaRecipe = cva({
     _hover: {
       borderColor: 'borderStrong',
     },
-    _focusVisible: {
-      ...focusVisibleRingStyles,
-      borderColor: 'primary',
-    },
+    ...focusVisibleFieldStyle,
     ...disabledFieldStyle,
   },
   variants: {
