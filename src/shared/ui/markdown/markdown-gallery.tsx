@@ -22,7 +22,7 @@ import {
 } from '@/shared/ui/markdown/markdown-gallery.panda';
 import { MarkdownImage } from '@/shared/ui/markdown/markdown-image';
 
-type MarkdownGalleryProps = {
+export type MarkdownGalleryProps = {
   galleryId: string;
   items: MarkdownImageViewerItem[];
 };

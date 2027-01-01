@@ -3,17 +3,15 @@ import { MarkdownAsync } from 'react-markdown';
 import { cx } from 'styled-system/css';
 
 import type { MarkdownRendererHostAdapters } from '@/entities/editor-core';
-import { collectMarkdownImages } from '@/entities/editor-core/model/collect-markdown-images';
-import { getMarkdownOptions } from '@/shared/lib/markdown/markdown-config';
 import {
   markdownBodyClass,
   markdownEmptyTextClass,
   markdownNumberedHeadingsClass,
 } from '@/shared/lib/markdown/markdown-styles.panda';
-import { renderRichMarkdown } from '@/shared/lib/markdown/rich-markdown';
+import { renderMarkdownDocument } from '@/shared/lib/markdown/render-markdown-document';
 import type { PartialRichMarkdownRendererRegistry } from '@/shared/lib/markdown/rich-markdown-renderers';
 
-type MarkdownRendererProps = {
+export type MarkdownRendererProps = {
   adapters?: MarkdownRendererHostAdapters;
   emptyText?: string;
   locale?: string;
@@ -36,26 +34,12 @@ export const MarkdownRenderer = async ({
 }: MarkdownRendererProps) => {
   if (!markdown) return emptyText ? <p className={markdownEmptyTextClass}>{emptyText}</p> : null;
 
-  const markdownOptions = getMarkdownOptions({
-    adapters,
-    items: collectMarkdownImages(markdown),
-  });
-
   return (
     <div
       className={cx(markdownBodyClass, numberedHeadings && markdownNumberedHeadingsClass)}
       lang={locale}
     >
-      {renderRichMarkdown({
-        adapters,
-        markdown,
-        renderMarkdownFragment: (fragmentMarkdown, key) => (
-          <MarkdownAsync key={key} {...markdownOptions}>
-            {fragmentMarkdown}
-          </MarkdownAsync>
-        ),
-        renderers,
-      })}
+      {renderMarkdownDocument({ adapters, Markdown: MarkdownAsync, markdown, renderers })}
     </div>
   );
 };

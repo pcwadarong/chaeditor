@@ -83,6 +83,8 @@ export default defineConfig({
     index: 'src/index.ts',
     core: 'src/core/index.ts',
     react: 'src/react/index.ts',
+    renderer: 'src/renderer/index.ts',
+    'renderer-client': 'src/renderer-client/index.ts',
     'default-host': 'src/default-host/index.ts',
     'panda-primitives': 'src/panda-primitives/index.ts',
   },

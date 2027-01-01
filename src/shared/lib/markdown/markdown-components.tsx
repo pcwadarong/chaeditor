@@ -1,7 +1,6 @@
 import React, {
   type AnchorHTMLAttributes,
   Children,
-  type ImgHTMLAttributes,
   isValidElement,
   type JSX,
   type ReactNode,
@@ -12,7 +11,10 @@ import { cx } from 'styled-system/css';
 import { isDataBlockLanguage, parseDataBlock } from '@/entities/data-block';
 import { MarkdownDataBlock, MarkdownDataBlockErrors } from '@/entities/data-block/ui/data-block';
 import type { MarkdownRendererHostAdapters } from '@/entities/editor-core';
-import type { MarkdownImageViewerItem } from '@/entities/editor-core/model/collect-markdown-images';
+import {
+  collectMarkdownImages,
+  type MarkdownImageViewerItem,
+} from '@/entities/editor-core/model/collect-markdown-images';
 import {
   getLinkText,
   getMarkdownLinkRenderMode,
@@ -51,16 +53,20 @@ import {
   markdownUnderlineClass,
   markdownUnorderedListClass,
 } from '@/shared/lib/markdown/markdown-styles.panda';
+import {
+  createRichMarkdownRendererRegistry,
+  type PartialRichMarkdownRendererRegistry,
+} from '@/shared/lib/markdown/rich-markdown-renderers';
 import { normalizeHttpUrl } from '@/shared/lib/url/normalize-http-url';
-import { LinkEmbedCard } from '@/shared/ui/markdown/link-embed-card';
-import { MarkdownImage } from '@/shared/ui/markdown/markdown-image';
 import { MarkdownMath } from '@/shared/ui/markdown/markdown-math';
-import { MarkdownMermaid } from '@/shared/ui/markdown/markdown-mermaid';
-import { MarkdownSpoilerButton } from '@/shared/ui/markdown/markdown-spoiler-button';
 
 export type MarkdownViewerConfig = {
   adapters?: MarkdownRendererHostAdapters;
+  /** The part of the document these components render. Without it, `items` are its images. */
+  fragment?: { firstImageIndex: number; markdown: string };
+  /** Images of the whole document, in order. */
   items?: MarkdownImageViewerItem[];
+  renderers?: PartialRichMarkdownRendererRegistry;
 };
 
 /**
@@ -139,64 +145,35 @@ const isBlockCode = ({
 };
 
 /**
- * Renders markdown images as responsive viewer triggers.
- */
-const renderMarkdownImage = ({
-  alt,
-  imageIndex,
-  imageViewerLabels,
-  src,
-  viewerItems,
-  ...props
-}: ImgHTMLAttributes<HTMLImageElement> & {
-  imageIndex?: number;
-  imageViewerLabels?: MarkdownRendererHostAdapters['imageViewerLabels'];
-  viewerItems?: MarkdownImageViewerItem[];
-}) => {
-  const resolvedAlt = alt ?? '';
-  const resolvedImageIndex = imageIndex ?? 0;
-  const resolvedSrc = typeof src === 'string' ? src : undefined;
-
-  return (
-    <MarkdownImage
-      alt={resolvedAlt}
-      className={markdownImageClass}
-      imageIndex={resolvedImageIndex}
-      imageViewerLabels={imageViewerLabels}
-      src={resolvedSrc}
-      viewerItems={viewerItems}
-      {...props}
-    />
-  );
-};
-
-/**
- * Resolves the matching viewer item index without relying on render-time mutation.
+ * Resolves the viewer item of an image without relying on render-time mutation. The same image can
+ * appear twice, so its position in the document decides, and the address alone is the fallback.
  */
 const resolveMarkdownImageIndex = ({
+  fragment,
+  fragmentItems,
   sourceOffset,
   src,
   viewerItems,
 }: {
+  fragment?: MarkdownViewerConfig['fragment'];
+  fragmentItems: MarkdownImageViewerItem[];
   sourceOffset?: number;
   src?: string;
   viewerItems: MarkdownImageViewerItem[];
 }) => {
   const resolvedSrc = typeof src === 'string' ? src.trim() : '';
 
-  if (!resolvedSrc) return undefined;
+  if (!resolvedSrc) return 0;
 
-  if (typeof sourceOffset === 'number') {
-    const sourceOffsetMatchIndex = viewerItems.findIndex(
-      item => item.src === resolvedSrc && item.sourceOffset === sourceOffset,
-    );
+  const fragmentIndex = fragmentItems.findIndex(item => item.sourceOffset === sourceOffset);
+  const imageIndex = (fragment?.firstImageIndex ?? 0) + fragmentIndex;
 
-    if (sourceOffsetMatchIndex >= 0) return sourceOffsetMatchIndex;
-  }
+  if (fragmentIndex >= 0 && viewerItems[imageIndex]?.src === resolvedSrc) return imageIndex;
 
-  const firstSrcMatchIndex = viewerItems.findIndex(item => item.src === resolvedSrc);
-
-  return firstSrcMatchIndex >= 0 ? firstSrcMatchIndex : undefined;
+  return Math.max(
+    viewerItems.findIndex(item => item.src === resolvedSrc),
+    0,
+  );
 };
 
 /**
@@ -204,9 +181,13 @@ const resolveMarkdownImageIndex = ({
  */
 export const createMarkdownComponents = ({
   adapters,
+  fragment,
   items = [],
+  renderers,
 }: MarkdownViewerConfig = {}): Components => {
   const viewerItems = items.filter(item => item.src.trim().length > 0);
+  const fragmentItems = fragment ? collectMarkdownImages(fragment.markdown) : viewerItems;
+  const resolvedRenderers = createRichMarkdownRendererRegistry(renderers, adapters);
 
   return {
     a: ({ href, children, title, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) => {
@@ -269,7 +250,7 @@ export const createMarkdownComponents = ({
       }
 
       if (inlineDirective?.type === 'spoiler') {
-        return <MarkdownSpoilerButton>{children}</MarkdownSpoilerButton>;
+        return resolvedRenderers.spoiler({ children });
       }
 
       if (inlineDirective?.type === 'mark') {
@@ -289,25 +270,21 @@ export const createMarkdownComponents = ({
       const renderMode = isEmbedKeyword(children) ? 'embed' : getMarkdownLinkRenderMode(title);
 
       if (normalizedHref && renderMode === 'preview') {
-        return (
-          <LinkEmbedCard
-            fallbackLabel={linkText || normalizedHref}
-            fetchLinkPreviewMeta={adapters?.fetchLinkPreviewMeta}
-            url={normalizedHref}
-            variant="preview"
-          />
-        );
+        return resolvedRenderers.linkPreview({
+          fallbackLabel: linkText || normalizedHref,
+          fetchLinkPreviewMeta: adapters?.fetchLinkPreviewMeta,
+          url: normalizedHref,
+          variant: 'preview',
+        });
       }
 
       if (normalizedHref && (renderMode === 'card' || renderMode === 'embed')) {
-        return (
-          <LinkEmbedCard
-            fallbackLabel={renderMode === 'embed' ? normalizedHref : linkText || normalizedHref}
-            fetchLinkPreviewMeta={adapters?.fetchLinkPreviewMeta}
-            url={normalizedHref}
-            variant="card"
-          />
-        );
+        return resolvedRenderers.linkPreview({
+          fallbackLabel: renderMode === 'embed' ? normalizedHref : linkText || normalizedHref,
+          fetchLinkPreviewMeta: adapters?.fetchLinkPreviewMeta,
+          url: normalizedHref,
+          variant: 'card',
+        });
       }
 
       return (
@@ -358,20 +335,20 @@ export const createMarkdownComponents = ({
     img: ({ alt, node, src, ...props }) => {
       const resolvedSrc = typeof src === 'string' ? src : undefined;
 
-      return renderMarkdownImage({
-        ...props,
-        alt,
+      return resolvedRenderers.image({
+        alt: alt ?? '',
+        className: markdownImageClass,
         imageIndex: resolveMarkdownImageIndex({
-          sourceOffset:
-            typeof node?.position?.start?.offset === 'number'
-              ? node.position.start.offset
-              : undefined,
+          fragment,
+          fragmentItems,
+          sourceOffset: node?.position?.start?.offset,
           src: resolvedSrc,
           viewerItems,
         }),
         imageViewerLabels: adapters?.imageViewerLabels,
         src: resolvedSrc,
         viewerItems,
+        ...props,
       });
     },
     li: ({ children, className, ...props }) => (
@@ -393,7 +370,7 @@ export const createMarkdownComponents = ({
       const language = getCodeBlockLanguage(children);
 
       if (language === 'mermaid') {
-        return <MarkdownMermaid chart={getCodeBlockText(children).trim()} />;
+        return resolvedRenderers.mermaid({ chart: getCodeBlockText(children).trim() });
       }
 
       const dataBlock = isDataBlockLanguage(language)

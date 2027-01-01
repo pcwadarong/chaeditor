@@ -7,7 +7,12 @@ import {
 } from '@/entities/editor-core/model/site-embed';
 import { sanitizeEmbedResourceUrl } from '@/shared/lib/url/sanitize-embed-url';
 
-type MarkdownFragmentRenderer = (markdown: string, key: string) => ReactNode;
+type MarkdownFragmentRenderer = (
+  markdown: string,
+  key: string,
+  /** Index of the fragment's first image among the images of the whole document. */
+  firstImageIndex: number,
+) => ReactNode;
 
 type ToggleHeadingLevel = 1 | 2 | 3 | 4 | null;
 

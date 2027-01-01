@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import React from 'react';
 import { renderToReadableStream } from 'react-dom/server';
 
 import { collectMarkdownImages } from '@/entities/editor-core/model/collect-markdown-images';
@@ -326,7 +327,7 @@ describe('MarkdownRenderer', () => {
     const mermaidFrame = document.querySelector('[data-markdown-mermaid="true"]');
 
     expect(mermaidFrame).toBeTruthy();
-    expect(mermaidFrame?.textContent).toContain('Mermaid');
+    expect(mermaidFrame?.getAttribute('aria-label')).toBe('Mermaid diagram');
   });
 
   it('Under a provided locale, MarkdownRenderer must pass the lang attribute to the markdown wrapper', async () => {
@@ -638,5 +639,59 @@ describe('MarkdownRenderer', () => {
     expect(numbered?.className).not.toBe(plain?.className);
     expect(numbered?.className).toContain('chaeditor-section');
     expect(numbered?.textContent).toBe('One');
+  });
+
+  const image = (number: number) => `![Image ${number}](https://example.com/${number}.png)`;
+  const code = '```ts\nconst a = 1;\n```';
+  const toggle = (content: string) => `:::toggle ## Title\n${content}\n:::`;
+
+  // Highlighted code finishes later than the other parts, so counting images while rendering fails.
+  it.each([
+    ['a toggle', [image(1), code, image(2), toggle(image(3))], [0, 1, 2]],
+    ['an align block', [image(1), code, `:::align center\n${image(2)}\n:::`, image(3)], [0, 1, 2]],
+    [
+      'a toggle with an align block',
+      [image(1), code, toggle(`${image(2)}\n:::align center\n${image(3)}\n:::`), image(4)],
+      [0, 1, 2, 3],
+    ],
+    ['the same image twice', [image(1), code, toggle(image(1)), image(2)], [0, 1, 2]],
+    ['the same image twice in a line', [`${image(1)} ${image(1)}`, code, image(1)], [0, 1, 2]],
+    ['a gallery', [`:::gallery\n${image(1)}\n:::`, code, image(1), toggle(image(2))], [0, 1]],
+  ])('Under %s, every image must open its own place in the viewer', async (_, parts, expected) => {
+    const body = await renderServerDocument(parts.join('\n\n'));
+    const viewerIds = Array.from(
+      body.querySelectorAll('[data-markdown-viewer-id^="markdown-image-"]'),
+      element => element.getAttribute('data-markdown-viewer-id'),
+    );
+
+    expect(viewerIds).toEqual(expected.map(index => `markdown-image-${index}`));
+  });
+
+  it('Under host renderers, MarkdownRenderer must hand over each interactive part with its props', async () => {
+    const element = await MarkdownRenderer({
+      markdown: [
+        image(1),
+        '```mermaid\nflowchart LR\nA-->B\n```',
+        '||secret||',
+        '[Title](https://example.com "preview")',
+      ].join('\n\n'),
+      renderers: {
+        image: ({ imageIndex, viewerItems }) => (
+          <i data-part="image">{`${imageIndex} of ${viewerItems?.length}`}</i>
+        ),
+        linkPreview: ({ url, variant }) => <i data-part="link">{`${variant} ${url}`}</i>,
+        mermaid: ({ chart }) => <i data-part="mermaid">{chart}</i>,
+        spoiler: ({ children }) => <i data-part="spoiler">{children}</i>,
+      },
+    });
+    const html = await new Response(await renderToReadableStream(element)).text();
+    const body = new DOMParser().parseFromString(html, 'text/html');
+
+    expect(Array.from(body.querySelectorAll('[data-part]'), part => part.textContent)).toEqual([
+      '0 of 1',
+      'flowchart LR\nA-->B',
+      'secret',
+      'preview https://example.com/',
+    ]);
   });
 });

@@ -3,14 +3,13 @@ import React from 'react';
 import { MarkdownHooks } from 'react-markdown';
 import { cx } from 'styled-system/css';
 
-import { collectMarkdownImages } from '@/entities/editor-core/model/collect-markdown-images';
-import { getMarkdownOptions } from '@/shared/lib/markdown/markdown-config';
 import {
   markdownBodyClass,
   markdownNumberedHeadingsClass,
 } from '@/shared/lib/markdown/markdown-styles.panda';
-import { renderRichMarkdown } from '@/shared/lib/markdown/rich-markdown';
+import { renderMarkdownDocument } from '@/shared/lib/markdown/render-markdown-document';
 import { dataBlocksMarkdown } from '@/stories/support/data-blocks-markdown';
+import { mermaidMarkdown } from '@/stories/support/mermaid-markdown';
 import { createStorybookAdapterSet } from '@/stories/support/storybook-adapters';
 import { rendererPackageUsageSnippet } from '@/stories/support/storybook-code-snippets';
 import { StorybookGuideList, StorybookPageHeader } from '@/stories/support/storybook-docs';
@@ -32,15 +31,6 @@ const MarkdownRendererReference = ({
   numberedHeadings = false,
 }: MarkdownRendererReferenceProps) => {
   const adapters = React.useMemo(() => createStorybookAdapterSet('full'), []);
-  const markdownOptions = React.useMemo(
-    () =>
-      getMarkdownOptions({
-        adapters,
-        items: collectMarkdownImages(markdown),
-      }),
-    [adapters, markdown],
-  );
-
   return (
     <main className={pageClass}>
       <StorybookPageHeader
@@ -81,15 +71,7 @@ const MarkdownRendererReference = ({
           title="Rendered markdown output"
         >
           <div className={cx(markdownBodyClass, numberedHeadings && markdownNumberedHeadingsClass)}>
-            {renderRichMarkdown({
-              adapters,
-              markdown,
-              renderMarkdownFragment: (fragmentMarkdown, key) => (
-                <MarkdownHooks key={key} {...markdownOptions}>
-                  {fragmentMarkdown}
-                </MarkdownHooks>
-              ),
-            })}
+            {renderMarkdownDocument({ adapters, Markdown: MarkdownHooks, markdown })}
           </div>
         </StorybookSectionCard>
 
@@ -162,5 +144,15 @@ export const DataBlocks: Story = {
   args: {
     markdown: dataBlocksMarkdown,
     numberedHeadings: true,
+  },
+};
+
+/**
+ * Mermaid fences drawn in the data block style. Check it at 390px and 1280px, light and dark: a
+ * flowchart that does not fit changes direction, and one that still does not fit scrolls.
+ */
+export const Mermaid: Story = {
+  args: {
+    markdown: mermaidMarkdown,
   },
 };

@@ -4,10 +4,8 @@ import { MarkdownHooks } from 'react-markdown';
 import { css } from 'styled-system/css';
 
 import type { MarkdownImageViewerItem } from '@/entities/editor-core/model/collect-markdown-images';
-import { collectMarkdownImages } from '@/entities/editor-core/model/collect-markdown-images';
-import { getMarkdownOptions } from '@/shared/lib/markdown/markdown-config';
 import { markdownBodyClass } from '@/shared/lib/markdown/markdown-styles.panda';
-import { renderRichMarkdown } from '@/shared/lib/markdown/rich-markdown';
+import { renderMarkdownDocument } from '@/shared/lib/markdown/render-markdown-document';
 import { MarkdownGallery } from '@/shared/ui/markdown';
 import {
   StorybookDocsHero,
@@ -62,28 +60,11 @@ const ownershipGuide = [
   },
 ] as const;
 
-const RendererCodeBlockSpecimen = () => {
-  const markdownOptions = React.useMemo(
-    () =>
-      getMarkdownOptions({
-        items: collectMarkdownImages(codeBlockMarkdown),
-      }),
-    [],
-  );
-
-  return (
-    <div className={markdownBodyClass}>
-      {renderRichMarkdown({
-        markdown: codeBlockMarkdown,
-        renderMarkdownFragment: (fragmentMarkdown, key) => (
-          <MarkdownHooks key={key} {...markdownOptions}>
-            {fragmentMarkdown}
-          </MarkdownHooks>
-        ),
-      })}
-    </div>
-  );
-};
+const RendererCodeBlockSpecimen = () => (
+  <div className={markdownBodyClass}>
+    {renderMarkdownDocument({ Markdown: MarkdownHooks, markdown: codeBlockMarkdown })}
+  </div>
+);
 
 const ComplexSurfacesPage = () => (
   <main className={storybookDocsPageClass}>

@@ -52,6 +52,26 @@
         "default": "./dist/react.cjs"
       }
     },
+    "./renderer": {
+      "import": {
+        "types": "./dist/renderer.d.mts",
+        "default": "./dist/renderer.mjs"
+      },
+      "require": {
+        "types": "./dist/renderer.d.ts",
+        "default": "./dist/renderer.cjs"
+      }
+    },
+    "./renderer-client": {
+      "import": {
+        "types": "./dist/renderer-client.d.mts",
+        "default": "./dist/renderer-client.mjs"
+      },
+      "require": {
+        "types": "./dist/renderer-client.d.ts",
+        "default": "./dist/renderer-client.cjs"
+      }
+    },
     "./default-host": {
       "import": {
         "types": "./dist/default-host.d.mts",
