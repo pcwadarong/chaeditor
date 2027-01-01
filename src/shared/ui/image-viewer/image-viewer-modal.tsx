@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { cx } from 'styled-system/css';
+import { css, cx } from 'styled-system/css';
 
 import { useDialogFocusManagement } from '@/shared/lib/react/use-dialog-focus-management';
 import {
@@ -18,15 +18,15 @@ import {
   actionTextClass,
   actionTooltipClass,
   actionTooltipPortalClass,
-  activeThumbnailButtonClass,
-  draggingImageViewportClass,
+  activeThumbnailButtonStyle,
+  draggingImageViewportStyle,
   IMAGE_VIEWER_NAVIGATION_ANIMATION_MS,
   imageInnerClass,
   imageStageClass,
-  imageViewportClass,
+  imageViewportStyle,
   nextTransitionImageClass,
   previousTransitionImageClass,
-  thumbnailButtonClass,
+  thumbnailButtonStyle,
   thumbnailImageClass,
   thumbnailRailClass,
   thumbnailRailTrackClass,
@@ -39,7 +39,7 @@ import {
   viewerTopActionButtonClass,
   viewerTopActionGroupClass,
   viewerTopActionLabelClass,
-  zoomedImageViewportClass,
+  zoomedImageViewportStyle,
 } from '@/shared/ui/image-viewer/image-viewer-modal.panda';
 import { ImageViewerSideControls } from '@/shared/ui/image-viewer/image-viewer-side-controls';
 import { createImageViewerUrl } from '@/shared/ui/image-viewer/model/create-image-viewer-url';
@@ -585,10 +585,10 @@ export const ImageViewerModal = ({
         <div className={viewerContentClass}>
           <div className={imageStageClass}>
             <div
-              className={cx(
-                imageViewportClass,
-                zoomLevel > 1 ? zoomedImageViewportClass : undefined,
-                isDraggingImage ? draggingImageViewportClass : undefined,
+              className={css(
+                imageViewportStyle,
+                zoomLevel > 1 && zoomedImageViewportStyle,
+                isDraggingImage && draggingImageViewportStyle,
               )}
               data-image-viewer-viewport="true"
               onPointerCancel={handleViewportPointerEnd}
@@ -760,10 +760,7 @@ export const ImageViewerModal = ({
                     ref={node => {
                       thumbnailButtonRefs.current[index] = node;
                     }}
-                    className={cx(
-                      thumbnailButtonClass,
-                      isActive ? activeThumbnailButtonClass : undefined,
-                    )}
+                    className={css(thumbnailButtonStyle, isActive && activeThumbnailButtonStyle)}
                     type="button"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- The thumbnail grid needs the raw src and direct drag/focus behavior. */}

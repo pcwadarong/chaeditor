@@ -49,7 +49,7 @@ export const imageStageClass = css({
   alignItems: 'center',
 });
 
-export const imageViewportClass = css({
+export const imageViewportStyle = css.raw({
   flex: '1',
   width: 'full',
   minHeight: '0',
@@ -60,12 +60,12 @@ export const imageViewportClass = css({
   touchAction: 'none',
 });
 
-export const zoomedImageViewportClass = css({
+export const zoomedImageViewportStyle = css.raw({
   cursor: 'grab',
   overflow: 'hidden',
 });
 
-export const draggingImageViewportClass = css({
+export const draggingImageViewportStyle = css.raw({
   cursor: 'grabbing',
 });
 
@@ -216,20 +216,22 @@ export const thumbnailRailTrackClass = css({
   minWidth: '[max-content]',
 });
 
-export const thumbnailButtonClass = css({
+export const thumbnailButtonStyle = css.raw({
   width: '[clamp(80px, 12vw, 120px)]',
   aspectRatio: '[16 / 9]',
   borderRadius: 'md',
   overflow: 'hidden',
   transition: '[all 0.2s]',
-  border: '[2px solid transparent]',
+  borderWidth: '2px',
+  borderStyle: 'solid',
+  borderColor: 'transparent',
   _focusVisible: {
     outline: '[4px solid var(--colors-primary)]',
     outlineOffset: '[2px]',
   },
 });
 
-export const activeThumbnailButtonClass = css({
+export const activeThumbnailButtonStyle = css.raw({
   borderColor: 'primary',
   transform: 'scale(1.05)',
 });

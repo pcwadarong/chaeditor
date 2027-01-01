@@ -1,5 +1,5 @@
 import React, { Fragment } from 'react';
-import { css, cx } from 'styled-system/css';
+import { css } from 'styled-system/css';
 
 import type { MarkdownRendererHostAdapters } from '@/entities/editor-core';
 import { collectMarkdownImages } from '@/entities/editor-core/model/collect-markdown-images';
@@ -12,10 +12,10 @@ import {
   type RichMarkdownRenderArgs,
 } from '@/entities/editor-core/model/rich-markdown-segments';
 import {
-  markdownH1Class,
-  markdownH2Class,
-  markdownH3Class,
-  markdownH4Class,
+  markdownH1Style,
+  markdownH2Style,
+  markdownH3Style,
+  markdownH4Style,
 } from '@/shared/lib/markdown/markdown-styles.panda';
 import {
   createRichMarkdownRendererRegistry,
@@ -177,7 +177,7 @@ const toggleClass = css({
   },
 });
 
-const toggleSummaryBaseClass = css({
+const toggleSummaryStyle = css.raw({
   cursor: 'pointer',
   display: 'inline-flex',
   alignItems: 'center',
@@ -186,29 +186,23 @@ const toggleSummaryBaseClass = css({
   listStyle: 'none',
   px: '0',
   py: '1.5',
-  fontWeight: 'semibold',
-  lineHeight: 'snug',
   _marker: {
     display: 'none',
   },
 });
 
-const toggleSummaryH1Class = cx(toggleSummaryBaseClass, markdownH1Class);
+/* A closed heading stays looser than the plain H1 and H2, which use `tight`. */
+const toggleSummaryLineHeightStyle = css.raw({ lineHeight: 'snug' });
 
-const toggleSummaryH2Class = cx(toggleSummaryBaseClass, markdownH2Class);
+const toggleSummaryH1Class = css(toggleSummaryStyle, markdownH1Style, toggleSummaryLineHeightStyle);
 
-const toggleSummaryH3Class = cx(toggleSummaryBaseClass, markdownH3Class);
+const toggleSummaryH2Class = css(toggleSummaryStyle, markdownH2Style, toggleSummaryLineHeightStyle);
 
-const toggleSummaryH4Class = cx(toggleSummaryBaseClass, markdownH4Class);
+const toggleSummaryH3Class = css(toggleSummaryStyle, markdownH3Style);
 
-const toggleListSummaryClass = cx(
-  toggleSummaryBaseClass,
-  markdownH4Class,
-  css({
-    px: '0',
-    py: '1',
-  }),
-);
+const toggleSummaryH4Class = css(toggleSummaryStyle, markdownH4Style);
+
+const toggleListSummaryClass = css(toggleSummaryStyle, markdownH4Style, { py: '1' });
 
 const toggleChevronClass = css({
   flex: 'none',

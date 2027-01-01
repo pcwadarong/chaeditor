@@ -22,7 +22,7 @@ export const galleryViewportClass = css({
   position: 'relative',
 });
 
-export const galleryTrackClass = css({
+const galleryTrackStyle = css.raw({
   display: 'grid',
   gridAutoFlow: 'column',
   gridAutoColumns: {
@@ -41,7 +41,10 @@ export const galleryTrackClass = css({
   },
 });
 
-export const galleryTrackNoScrollbarClass = css({
+export const galleryTrackClass = css(galleryTrackStyle);
+
+/** Several slides: the progress bar replaces the scrollbar. */
+export const galleryTrackNoScrollbarClass = css(galleryTrackStyle, {
   scrollbarWidth: '[none]',
   '&::-webkit-scrollbar': {
     display: 'none',

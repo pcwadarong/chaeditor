@@ -197,7 +197,7 @@ export const Popover = ({
   const panel = isOpen ? (
     <div
       aria-labelledby={panelLabelId}
-      className={cx(panelClass, renderInPortal ? portaledPanelClass : undefined, panelClassName)}
+      className={cx(renderInPortal ? portaledPanelClass : panelClass, panelClassName)}
       id={panelId}
       ref={panelRef}
       role="dialog"
@@ -251,7 +251,7 @@ const triggerValueClass = css({
   color: 'text',
 });
 
-const panelClass = css({
+const panelStyle = css.raw({
   position: 'absolute',
   top: '[calc(100% + 0.55rem)]',
   right: '0',
@@ -269,7 +269,9 @@ const panelClass = css({
   zIndex: '30',
 });
 
-const portaledPanelClass = css({
+const panelClass = css(panelStyle);
+
+const portaledPanelClass = css(panelStyle, {
   top: '[auto]',
   right: '[auto]',
 });

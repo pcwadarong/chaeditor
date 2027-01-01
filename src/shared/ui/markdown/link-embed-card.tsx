@@ -180,7 +180,7 @@ export const LinkEmbedCard = ({
   );
 };
 
-const sharedCardSurfaceClass = css({
+const sharedCardSurfaceStyle = css.raw({
   width: 'full',
   borderRadius: 'xl',
   borderWidth: '1px',
@@ -205,7 +205,7 @@ const previewLinkClass = css({
   gap: '2',
   maxWidth: '[min(100%,24rem)]',
   color: 'text',
-  textDecoration: 'underline',
+  textDecorationLine: 'underline',
   textDecorationThickness: '[0.08em]',
   textUnderlineOffset: '[0.16em]',
   verticalAlign: 'baseline',
@@ -229,19 +229,16 @@ const previewTitleClass = css({
   whiteSpace: 'nowrap',
 });
 
-const cardClass = cx(
-  sharedCardSurfaceClass,
-  css({
-    display: 'grid',
-    gridTemplateColumns: {
-      base: '1fr',
-      md: 'minmax(0, 1fr) auto',
-    },
-    gap: '4',
-    alignItems: 'start',
-    padding: '4',
-  }),
-);
+const cardClass = css(sharedCardSurfaceStyle, {
+  display: 'grid',
+  gridTemplateColumns: {
+    base: '1fr',
+    md: 'minmax(0, 1fr) auto',
+  },
+  gap: '4',
+  alignItems: 'start',
+  padding: '4',
+});
 
 const cardTextBlockClass = css({
   display: 'flex',
@@ -311,32 +308,27 @@ const faviconFallbackClass = css({
   background: 'surfaceMuted',
 });
 
-const cardSkeletonClass = cx(
-  sharedCardSurfaceClass,
-  css({
-    display: 'inline-flex',
-    minHeight: '[8.5rem]',
-    alignItems: 'center',
-    padding: '4',
-    background:
-      '[linear-gradient(120deg, rgba(148,163,184,0.14), rgba(148,163,184,0.24), rgba(148,163,184,0.14))]',
-  }),
-);
+const cardSkeletonClass = css(sharedCardSurfaceStyle, {
+  display: 'inline-flex',
+  minHeight: '[8.5rem]',
+  alignItems: 'center',
+  padding: '4',
+  background:
+    '[linear-gradient(120deg, rgba(148,163,184,0.14), rgba(148,163,184,0.24), rgba(148,163,184,0.14))]',
+});
 
-const previewSkeletonClass = cx(
-  css({
-    display: 'inline-flex',
-    minHeight: '[1.5rem]',
-    width: 'auto',
-    maxWidth: '[min(100%,42rem)]',
-    alignItems: 'center',
-    gap: '2',
-    verticalAlign: 'baseline',
-    borderRadius: 'sm',
-    background:
-      '[linear-gradient(120deg, rgba(148,163,184,0.14), rgba(148,163,184,0.24), rgba(148,163,184,0.14))]',
-  }),
-);
+const previewSkeletonClass = css({
+  display: 'inline-flex',
+  minHeight: '[1.5rem]',
+  width: 'auto',
+  maxWidth: '[min(100%,42rem)]',
+  alignItems: 'center',
+  gap: '2',
+  verticalAlign: 'baseline',
+  borderRadius: 'sm',
+  background:
+    '[linear-gradient(120deg, rgba(148,163,184,0.14), rgba(148,163,184,0.24), rgba(148,163,184,0.14))]',
+});
 
 const skeletonTextClass = css({
   color: 'muted',
@@ -345,7 +337,7 @@ const skeletonTextClass = css({
 
 const fallbackLinkClass = css({
   color: 'primary',
-  textDecoration: 'underline',
+  textDecorationLine: 'underline',
   textDecorationThickness: '[0.08em]',
   textUnderlineOffset: '[0.18em]',
   _focusVisible: {

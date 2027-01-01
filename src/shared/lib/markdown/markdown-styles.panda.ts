@@ -71,7 +71,7 @@ export const markdownNumberedHeadingsClass = css({
 
 export const markdownLinkClass = css({
   color: 'primary',
-  textDecoration: 'underline',
+  textDecorationLine: 'underline',
   textDecorationThickness: '[0.08em]',
   textUnderlineOffset: '[0.18em]',
   _focusVisible: {
@@ -157,36 +157,44 @@ export const markdownCodeBlockCodeClass = css({
   lineHeight: 'relaxed',
 });
 
-export const markdownH1Class = css({
+export const markdownH1Style = css.raw({
   fontSize: '[clamp(2rem, 4vw, 2.5rem)]',
   lineHeight: 'tight',
   letterSpacing: '[-0.04em]',
   fontWeight: 'bold',
 });
 
-export const markdownH2Class = css({
+export const markdownH1Class = css(markdownH1Style);
+
+export const markdownH2Style = css.raw({
   fontSize: '[clamp(1.5rem, 3vw, 2rem)]',
   lineHeight: 'tight',
   letterSpacing: '[-0.035em]',
   fontWeight: 'bold',
 });
 
-export const markdownH3Class = css({
+export const markdownH2Class = css(markdownH2Style);
+
+export const markdownH3Style = css.raw({
   fontSize: '[clamp(1.25rem, 2.4vw, 1.5rem)]',
   lineHeight: 'snug',
   letterSpacing: '[-0.03em]',
   fontWeight: 'bold',
 });
 
-export const markdownH4Class = css({
+export const markdownH3Class = css(markdownH3Style);
+
+export const markdownH4Style = css.raw({
   fontSize: 'xl',
   lineHeight: 'snug',
   letterSpacing: '[-0.02em]',
   fontWeight: 'bold',
 });
 
+export const markdownH4Class = css(markdownH4Style);
+
 export const markdownUnderlineClass = css({
-  textDecoration: 'underline',
+  textDecorationLine: 'underline',
   textUnderlineOffset: '[0.18em]',
   textDecorationThickness: '[0.08em]',
 });

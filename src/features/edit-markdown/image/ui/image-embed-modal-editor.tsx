@@ -82,10 +82,7 @@ export const ImageEmbedModalEditor = ({
             </Button>
           </div>
           <div
-            className={cx(
-              rowListClass,
-              isMobileListCollapsed ? mobileRowListCollapsedClass : undefined,
-            )}
+            className={css(rowListStyle, isMobileListCollapsed && mobileRowListCollapsedStyle)}
             data-image-list
             data-scrollable="true"
           >
@@ -292,7 +289,7 @@ const sidebarClass = css({
   overflow: 'hidden',
 });
 
-const mobileRowListCollapsedClass = css({
+const mobileRowListCollapsedStyle = css.raw({
   display: {
     base: 'none',
     md: 'flex',
@@ -322,7 +319,7 @@ const metaTextClass = css({
   color: 'muted',
 });
 
-const rowListClass = css({
+const rowListStyle = css.raw({
   display: 'flex',
   flexDirection: 'column',
   alignContent: 'start',
@@ -352,7 +349,8 @@ const rowListSelectButtonClass = css({
   gap: '2',
   alignItems: 'center',
   minWidth: '0',
-  padding: '3',
+  paddingY: '3',
+  paddingLeft: '3',
   paddingRight: '24',
   width: 'full',
   height: 'full',
