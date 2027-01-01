@@ -24,9 +24,11 @@ const prettyCodeOptions: RehypePrettyCodeOptions = {
  */
 export const getMarkdownOptions = ({
   adapters,
+  fragment,
   items,
+  renderers,
 }: MarkdownViewerConfig = {}): MarkdownOptions => ({
-  components: createMarkdownComponents({ adapters, items }),
+  components: createMarkdownComponents({ adapters, fragment, items, renderers }),
   rehypePlugins: [[rehypePrettyCode, prettyCodeOptions]],
   remarkPlugins: [remarkGfm, remarkBreaks],
 });

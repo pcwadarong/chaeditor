@@ -1,4 +1,5 @@
 import { barsDefinition } from '@/entities/data-block/blocks/bars/definition';
+import { branchDefinition } from '@/entities/data-block/blocks/branch/definition';
 import { compareDefinition } from '@/entities/data-block/blocks/compare/definition';
 import { flowDefinition } from '@/entities/data-block/blocks/flow/definition';
 import { sequenceDefinition } from '@/entities/data-block/blocks/sequence/definition';
@@ -14,6 +15,7 @@ export const dataBlockDefinitions = [
   stepsDefinition,
   flowDefinition,
   compareDefinition,
+  branchDefinition,
   barsDefinition,
   trendDefinition,
   shareDefinition,
@@ -33,6 +35,16 @@ const findDefinition = (language: string) =>
 export const DATA_BLOCK_LANGUAGES: DataBlockLanguage[] = dataBlockDefinitions.map(
   definition => definition.language,
 );
+
+/** The reader's question each block answers, in guide order. */
+export const DATA_BLOCK_QUESTIONS: { language: DataBlockLanguage; question: string }[] =
+  dataBlockDefinitions.map(({ language, question }) => ({ language, question }));
+
+/**
+ * Returns the example of a block from the syntax guide, with its fences.
+ */
+export const getDataBlockExample = (language: DataBlockLanguage) =>
+  findDefinition(language)?.guide.match(/^```[\s\S]*?^```/m)?.[0] ?? '';
 
 /**
  * Checks whether a fence language tag belongs to a data block.

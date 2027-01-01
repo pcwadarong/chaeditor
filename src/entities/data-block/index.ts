@@ -5,6 +5,8 @@ export type {
 } from '@/entities/data-block/model/registry';
 export {
   DATA_BLOCK_LANGUAGES,
+  DATA_BLOCK_QUESTIONS,
+  getDataBlockExample,
   isDataBlockLanguage,
   parseDataBlock,
 } from '@/entities/data-block/model/registry';

@@ -16,6 +16,7 @@ type CreateMarkdownToolbarItemRegistryArgs = {
   adapters?: {
     uploadFile?: unknown;
   };
+  dataBlockItem: ToolbarCustomItem;
   embedItems: ToolbarCustomItem[];
   headingPopoverOptions: ToolbarTokenOption[];
   highlightItems: ToolbarCustomItem[];
@@ -34,6 +35,7 @@ type CreateMarkdownToolbarItemRegistryArgs = {
 export const createMarkdownToolbarItemRegistry = ({
   adapters,
   blockSyntaxActions,
+  dataBlockItem,
   embedItems,
   headingPopoverOptions,
   highlightItems,
@@ -66,6 +68,7 @@ export const createMarkdownToolbarItemRegistry = ({
       ...createToolbarActionItems(inlineFormatActions),
       ...highlightItems,
       ...createToolbarActionItems(blockSyntaxActions),
+      dataBlockItem,
       createToolbarCustomItem(
         'toggle-popover',
         toolbarUiRegistry.renderTogglePopover({

@@ -12,18 +12,16 @@ import {
   insertTemplate,
   outdentMarkdownList,
 } from '@/entities/editor-core';
-import { collectMarkdownImages } from '@/entities/editor-core/model/collect-markdown-images';
 import type { EditorContentType } from '@/entities/editor-core/model/content-types';
 import { buildEditorLinkInsertion } from '@/entities/editor-core/model/markdown-link';
 import type { MarkdownToolbarUiRegistry } from '@/features/edit-markdown/toolbar';
 import { MarkdownToolbar } from '@/features/edit-markdown/toolbar';
 import { mediaQueryDown } from '@/shared/config/breakpoints';
-import { getMarkdownOptions } from '@/shared/lib/markdown/markdown-config';
 import {
   markdownBodyClass,
   markdownNumberedHeadingsClass,
 } from '@/shared/lib/markdown/markdown-styles.panda';
-import { renderRichMarkdown } from '@/shared/lib/markdown/rich-markdown';
+import { renderMarkdownDocument } from '@/shared/lib/markdown/render-markdown-document';
 import type { PartialRichMarkdownRendererRegistry } from '@/shared/lib/markdown/rich-markdown-renderers';
 import { attachRef } from '@/shared/lib/react/attach-ref';
 import { EditIcon, EyeIcon } from '@/shared/ui/icons/app-icons';
@@ -121,13 +119,19 @@ const MarkdownEditorBody = ({
   const usesMobileTabs = isMobileLayout && viewMode === 'split';
   const visiblePane = usesMobileTabs ? mobilePane : viewMode;
   const deferredValue = React.useDeferredValue(value);
-  const markdownOptions = useMemo(
+  const isPreviewVisible = viewMode !== 'edit' && deferredValue.trim().length > 0;
+  // Renders once per document, because new component functions would remount every preview part.
+  const previewContent = useMemo(
     () =>
-      getMarkdownOptions({
-        adapters,
-        items: collectMarkdownImages(deferredValue),
-      }),
-    [adapters, deferredValue],
+      isPreviewVisible
+        ? renderMarkdownDocument({
+            adapters,
+            Markdown: MarkdownHooks,
+            markdown: deferredValue,
+            renderers,
+          })
+        : null,
+    [adapters, deferredValue, isPreviewVisible, renderers],
   );
 
   /**
@@ -202,18 +206,9 @@ const MarkdownEditorBody = ({
   };
 
   const previewNode =
-    viewMode === 'edit' ? null : deferredValue.trim().length > 0 ? (
+    viewMode === 'edit' ? null : isPreviewVisible ? (
       <div className={cx(markdownBodyClass, numberedHeadings && markdownNumberedHeadingsClass)}>
-        {renderRichMarkdown({
-          adapters,
-          markdown: deferredValue,
-          renderMarkdownFragment: (fragmentMarkdown, key) => (
-            <MarkdownHooks key={key} {...markdownOptions}>
-              {fragmentMarkdown}
-            </MarkdownHooks>
-          ),
-          renderers,
-        })}
+        {previewContent}
       </div>
     ) : (
       <p className={emptyPreviewClass}>{previewEmptyText}</p>

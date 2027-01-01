@@ -1,3 +1,4 @@
+import type { DataBlockLanguage } from '@/entities/data-block';
 import type { EditorContentType } from '@/entities/editor-core/model/content-types';
 import type { FileEmbedApplyPayload } from '@/features/edit-markdown/file';
 import type { ImageEmbedApplyPayload } from '@/features/edit-markdown/image';
@@ -6,6 +7,7 @@ import type { MathEmbedApplyPayload } from '@/features/edit-markdown/math';
 import type { SiteEmbedApplyPayload } from '@/features/edit-markdown/site-embed';
 import type {
   AlignPopoverRenderProps,
+  DataBlockPopoverRenderProps,
   FileEmbedPopoverRenderProps,
   ImageEmbedModalRenderProps,
   LinkEmbedPopoverRenderProps,
@@ -76,6 +78,30 @@ export const createHighlightItems = ({
     ),
   ];
 };
+
+/**
+ * Builds the data block toolbar item.
+ */
+export const createDataBlockItem = ({
+  handleDataBlockApply,
+  labels,
+  popoverTriggerClassName,
+  toolbarUiRegistry,
+}: {
+  handleDataBlockApply: (language: DataBlockLanguage, closePopover?: ClosePopover) => void;
+  labels?: MarkdownToolbarUiLabels;
+  popoverTriggerClassName: string;
+  toolbarUiRegistry: ResolvedMarkdownToolbarUiRegistry;
+}): ToolbarCustomItem =>
+  createToolbarCustomItem(
+    'data-block',
+    toolbarUiRegistry.renderDataBlockPopover({
+      labels: labels?.dataBlockPopover,
+      onApply: handleDataBlockApply,
+      onTriggerMouseDown: event => event.preventDefault(),
+      triggerClassName: popoverTriggerClassName,
+    } satisfies DataBlockPopoverRenderProps),
+  );
 
 /**
  * Builds the embed-related custom toolbar items.

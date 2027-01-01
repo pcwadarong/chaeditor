@@ -7,7 +7,7 @@ import type { MarkdownImageViewerLabels } from '@/entities/editor-core';
 import type { MarkdownImageViewerItem } from '@/entities/editor-core/model/collect-markdown-images';
 import { ImageViewerModal } from '@/shared/ui/image-viewer/image-viewer-modal';
 
-type MarkdownImageProps = ImgHTMLAttributes<HTMLImageElement> & {
+export type MarkdownImageProps = ImgHTMLAttributes<HTMLImageElement> & {
   imageIndex?: number;
   imageViewerLabels?: Partial<MarkdownImageViewerLabels>;
   viewerItems?: MarkdownImageViewerItem[];

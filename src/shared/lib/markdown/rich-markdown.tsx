@@ -1,7 +1,8 @@
-import React, { Fragment, type ReactNode } from 'react';
+import React, { Fragment } from 'react';
 import { css, cx } from 'styled-system/css';
 
 import type { MarkdownRendererHostAdapters } from '@/entities/editor-core';
+import { collectMarkdownImages } from '@/entities/editor-core/model/collect-markdown-images';
 import {
   normalizeMarkdownHtmlAliases,
   preprocessMarkdownInlineSyntax,
@@ -22,11 +23,10 @@ import {
 } from '@/shared/lib/markdown/rich-markdown-renderers';
 import { ChevronRightIcon } from '@/shared/ui/icons/app-icons';
 
-type MarkdownFragmentRenderer = (markdown: string, key: string) => ReactNode;
-
 type RenderRichMarkdownArgs = RichMarkdownRenderArgs & {
   adapters?: MarkdownRendererHostAdapters;
-  renderMarkdownFragment: MarkdownFragmentRenderer;
+  /** Number of images before this markdown. Nested blocks pass it on. Defaults to `0`. */
+  firstImageIndex?: number;
   renderers?: PartialRichMarkdownRendererRegistry;
 };
 
@@ -34,18 +34,32 @@ type RenderRichMarkdownArgs = RichMarkdownRenderArgs & {
  * Converts parsed markdown fragments and custom segments into React nodes.
  *
  * @param markdown Raw markdown string.
- * @param renderMarkdownFragment Renderer for plain markdown fragments.
+ * @param renderMarkdownFragment Renderer for plain markdown fragments. Its third argument is the
+ * index of the fragment's first image in the whole document.
  * @param adapters Optional host adapters used by segment renderers.
  * @param renderers Optional custom renderer overrides.
  * @returns A list of rendered React nodes.
  */
 export const renderRichMarkdown = ({
   adapters,
+  firstImageIndex = 0,
   markdown,
   renderMarkdownFragment,
   renderers,
 }: RenderRichMarkdownArgs) => {
   const resolvedRenderers = createRichMarkdownRendererRegistry(renderers, adapters);
+  let nextImageIndex = firstImageIndex;
+
+  /**
+   * Returns the index of the first image in `content` and moves past the images it holds.
+   */
+  const takeImageIndex = (content: string) => {
+    const imageIndex = nextImageIndex;
+
+    nextImageIndex += collectMarkdownImages(content).length;
+
+    return imageIndex;
+  };
 
   return parseRichMarkdownSegments(normalizeMarkdownHtmlAliases(markdown)).map((segment, index) => {
     const key = `rich-markdown-${index}`;
@@ -53,7 +67,11 @@ export const renderRichMarkdown = ({
     if (segment.type === 'markdown') {
       return (
         <Fragment key={key}>
-          {renderMarkdownFragment(preprocessMarkdownInlineSyntax(segment.markdown), key)}
+          {renderMarkdownFragment(
+            preprocessMarkdownInlineSyntax(segment.markdown),
+            key,
+            takeImageIndex(segment.markdown),
+          )}
         </Fragment>
       );
     }
@@ -91,6 +109,7 @@ export const renderRichMarkdown = ({
         <div className={alignedBlockClass} key={key} style={{ textAlign: segment.align }}>
           {renderRichMarkdown({
             adapters,
+            firstImageIndex: takeImageIndex(segment.content),
             markdown: segment.content,
             renderMarkdownFragment,
             renderers: resolvedRenderers,
@@ -125,6 +144,7 @@ export const renderRichMarkdown = ({
         <div className={toggleContentClass}>
           {renderRichMarkdown({
             adapters,
+            firstImageIndex: takeImageIndex(segment.content),
             markdown: segment.content,
             renderMarkdownFragment,
             renderers: resolvedRenderers,

@@ -4,7 +4,10 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 import { createPortal } from 'react-dom';
 import { css, cx } from 'styled-system/css';
 
-import { resolvePopoverPortalLeft } from '@/shared/lib/overlay/overlay-position';
+import {
+  resolvePopoverPortalLeft,
+  resolvePopoverPortalVertical,
+} from '@/shared/lib/overlay/overlay-position';
 import { useDialogFocusManagement } from '@/shared/lib/react/use-dialog-focus-management';
 import { Button } from '@/shared/ui/button/button';
 import type {
@@ -106,16 +109,22 @@ export const Popover = ({
 
       const triggerRect = triggerRef.current.getBoundingClientRect();
       const panelRect = panelRef.current.getBoundingClientRect();
-      const baseTop = triggerRect.bottom + 9;
       const baseStyle: React.CSSProperties = {
         maxWidth: 'calc(100vw - 1rem)',
         position: 'fixed',
-        top: baseTop,
         width: 'max-content',
       };
 
       setPortalStyle({
         ...baseStyle,
+        ...resolvePopoverPortalVertical({
+          gap: 9,
+          overlayHeight: panelRef.current.scrollHeight,
+          triggerBottom: triggerRect.bottom,
+          triggerTop: triggerRect.top,
+          viewportHeight: window.innerHeight,
+          viewportPadding,
+        }),
         left: resolvePopoverPortalLeft({
           overlayWidth: panelRect.width,
           placement: portalPlacement,

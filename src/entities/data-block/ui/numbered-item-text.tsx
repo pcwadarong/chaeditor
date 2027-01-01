@@ -4,9 +4,13 @@ import { css } from 'styled-system/css';
 import type { NumberedItem } from '@/entities/data-block/model/types';
 
 /**
- * Title and description shared by `steps` and `compare` items.
+ * Title and description shared by `steps` and `compare` items and `branch` results.
  */
-export const NumberedItemText = ({ item }: { item: NumberedItem }) => (
+export const NumberedItemText = ({
+  item,
+}: {
+  item: Pick<NumberedItem, 'description' | 'title'>;
+}) => (
   <div className={itemTextClass}>
     <p className={itemTitleClass}>{item.title}</p>
     {item.description ? <p className={itemDescriptionClass}>{item.description}</p> : null}

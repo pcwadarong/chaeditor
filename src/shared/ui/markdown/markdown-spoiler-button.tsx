@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { css, cx } from 'styled-system/css';
 
-type MarkdownSpoilerButtonProps = {
+export type MarkdownSpoilerButtonProps = {
   children: React.ReactNode;
   className?: string;
 };

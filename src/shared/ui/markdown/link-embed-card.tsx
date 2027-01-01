@@ -6,7 +6,7 @@ import { css, cx } from 'styled-system/css';
 import type { FetchLinkPreviewMeta } from '@/entities/editor-core';
 import { type LinkEmbedData, shouldFallbackToPlainLink } from '@/shared/lib/markdown/link-embed';
 
-type LinkEmbedCardProps = {
+export type LinkEmbedCardProps = {
   className?: string;
   fallbackLabel?: string;
   fetchLinkPreviewMeta?: FetchLinkPreviewMeta;

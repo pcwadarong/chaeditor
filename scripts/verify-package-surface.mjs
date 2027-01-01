@@ -159,6 +159,8 @@ import { createRequire } from 'node:module';
 
 const root = await import('chaeditor');
 const react = await import('chaeditor/react');
+const renderer = await import('chaeditor/renderer');
+const rendererClient = await import('chaeditor/renderer-client');
 const core = await import('chaeditor/core');
 const defaultHost = await import('chaeditor/default-host');
 const pandaPrimitives = await import('chaeditor/panda-primitives');
@@ -168,6 +170,10 @@ assert.equal(typeof root.MarkdownEditor, 'function');
 assert.equal(typeof root.createChaeditorThemeVars, 'function');
 assert.equal(typeof react.MarkdownEditor, 'function');
 assert.equal(typeof react.MarkdownToolbar, 'function');
+assert.equal(typeof renderer.MarkdownRenderer, 'function');
+assert.equal(typeof renderer.collectMarkdownImages, 'function');
+assert.equal(typeof rendererClient.MarkdownImage, 'function');
+assert.equal(typeof rendererClient.MarkdownMermaid, 'function');
 assert.equal(typeof core.createChaeditorThemeVars, 'function');
 assert.equal(typeof core.parseRichMarkdownSegments, 'function');
 assert.equal(typeof core.extractEmbedMetaFromHtml, 'function');
@@ -195,12 +201,16 @@ const verifyCjsSurface = async () => {
 const assert = require('node:assert/strict');
 const root = require('chaeditor');
 const react = require('chaeditor/react');
+const renderer = require('chaeditor/renderer');
+const rendererClient = require('chaeditor/renderer-client');
 const core = require('chaeditor/core');
 const defaultHost = require('chaeditor/default-host');
 const pandaPrimitives = require('chaeditor/panda-primitives');
 
 assert.equal(typeof root.MarkdownEditor, 'function');
 assert.equal(typeof react.MarkdownRenderer, 'function');
+assert.equal(typeof renderer.MarkdownRenderer, 'function');
+assert.equal(typeof rendererClient.MarkdownGallery, 'function');
 assert.equal(typeof core.createChaeditorThemeVars, 'function');
 assert.equal(typeof core.extractEmbedMetaFromHtml, 'function');
 assert.equal(typeof defaultHost.uploadEditorFile, 'function');
@@ -235,7 +245,7 @@ const main = async () => {
   await fs.rm(tarballPath, { force: true });
 
   console.log(
-    'Verified packed package entrypoints: root, react, core, default-host, panda-primitives, styles.css, and styles-lite.css',
+    'Verified packed package entrypoints: root, react, renderer, renderer-client, core, default-host, panda-primitives, styles.css, and styles-lite.css',
   );
 };
 

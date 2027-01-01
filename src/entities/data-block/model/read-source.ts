@@ -139,6 +139,29 @@ export const readDataBlockSource = <TKey extends string>({
 };
 
 /**
+ * Splits `Title | description`. Only the first `|` counts, so a description can contain more.
+ */
+export const parseItemText = ({
+  content,
+  errors,
+  line,
+}: {
+  content: string;
+  errors: DataBlockError[];
+  line: number;
+}): Pick<NumberedItem, 'description' | 'title'> => {
+  const separatorIndex = content.indexOf('|');
+  const title = (separatorIndex === -1 ? content : content.slice(0, separatorIndex)).trim();
+  const description = separatorIndex === -1 ? '' : content.slice(separatorIndex + 1).trim();
+
+  if (!title) errors.push({ line, message: 'the title before "|" is empty' });
+  checkLabelLength(title, line, errors);
+  checkLabelLength(description, line, errors);
+
+  return { description: description || undefined, title };
+};
+
+/**
  * Parses `N. Title | description` and checks that the numbering has no gap.
  */
 export const parseNumberedItem = ({
@@ -161,15 +184,7 @@ export const parseNumberedItem = ({
     });
   }
 
-  const separatorIndex = content.indexOf('|');
-  const title = (separatorIndex === -1 ? content : content.slice(0, separatorIndex)).trim();
-  const description = separatorIndex === -1 ? '' : content.slice(separatorIndex + 1).trim();
-
-  if (!title) errors.push({ line: line.number, message: 'the title before "|" is empty' });
-  checkLabelLength(title, line.number, errors);
-  checkLabelLength(description, line.number, errors);
-
-  return { description: description || undefined, isFocus: line.isFocus, title };
+  return { ...parseItemText({ content, errors, line: line.number }), isFocus: line.isFocus };
 };
 
 /**

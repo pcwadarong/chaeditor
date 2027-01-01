@@ -4,6 +4,7 @@ import {
   DATA_BLOCK_LANGUAGES,
   DATA_BLOCK_SYNTAX_GUIDE,
   type DataBlockLanguage,
+  getDataBlockExample,
   isDataBlockLanguage,
   parseDataBlock,
   validateDataBlocks,
@@ -43,6 +44,15 @@ describe('data block languages', () => {
     expect(isDataBlockLanguage('sequence')).toBe(true);
     expect(isDataBlockLanguage('constructor')).toBe(false);
     expect(isDataBlockLanguage('ts')).toBe(false);
+  });
+});
+
+describe('data block examples', () => {
+  it.each(DATA_BLOCK_LANGUAGES)('Under %s, getDataBlockExample must return a block', language => {
+    const example = getDataBlockExample(language);
+
+    expect(example).toMatch(new RegExp(`^\`\`\`${language}\\n[\\s\\S]+\\n\`\`\`$`));
+    expect(validateDataBlocks(example)).toEqual([]);
   });
 });
 
@@ -222,6 +232,87 @@ describe('steps, flow, and compare', () => {
     ],
   ])('Under a %s block %j, the parser must report %s', (language, body, message) => {
     expect(parseErrors(language, ...body)).toEqual([message]);
+  });
+});
+
+describe('branch', () => {
+  it('Under results and next, the parser must keep where each answer leads', () => {
+    expect(
+      parseOk(
+        'branch',
+        '? 흙이 말랐나요?',
+        '- 예: 물 주기 | 천천히 | 흠뻑',
+        '- 아니오: Next',
+        '? 몇 시인가요?',
+        '! - 09:00: 창가로 옮기기',
+        '- 그 뒤:next | 그대로 두기',
+      ),
+    ).toEqual({
+      color: undefined,
+      questions: [
+        {
+          answers: [
+            {
+              isFocus: false,
+              label: '예',
+              result: { description: '천천히 | 흠뻑', title: '물 주기' },
+            },
+            { isFocus: false, label: '아니오', result: undefined },
+          ],
+          text: '흙이 말랐나요?',
+        },
+        {
+          answers: [
+            {
+              isFocus: true,
+              label: '09:00',
+              result: { description: undefined, title: '창가로 옮기기' },
+            },
+            {
+              isFocus: false,
+              label: '그 뒤',
+              result: { description: '그대로 두기', title: 'next' },
+            },
+          ],
+          text: '몇 시인가요?',
+        },
+      ],
+      title: undefined,
+      type: 'branch',
+    });
+  });
+
+  it.each<[string[], string]>([
+    [
+      ['- Yes: A', '? Q', '- Yes: A', '- No: B'],
+      '1: expected "? Question" before the first answer',
+    ],
+    [
+      ['? Q', '- Yes: A', '- No: B', '- Maybe'],
+      '4: expected "- answer: Result | description", "- answer: next", or "? Question"',
+    ],
+    [['? Q', '- Yes: A'], '1: 1 answers, a question needs 2 to 4'],
+    [['? Q', '- Yes: | a', '- No: B'], '2: the title before "|" is empty'],
+    [['! ? Q', '- Yes: A', '- No: B'], '1: only an answer can start with "!"'],
+    [
+      ['? Q', '- Yes: A', '- No: next'],
+      '1: the last question has no next question, write a result',
+    ],
+    [
+      ['? Q', '- Yes: A', '- No: B', '? R', '- Yes: A', '- No: B'],
+      '1: no answer leads to the next question, write "next" for one of them',
+    ],
+    [
+      [
+        ...Array.from({ length: 6 }, () => ['? Q', '- Yes: A', '- No: next']).flat(),
+        '? Q',
+        '- Yes: A',
+        '- No: B',
+      ],
+      '19: 7 questions, the limit is 6',
+    ],
+  ])('Under %j, the parser must report %s', (body, message) => {
+    expect(parseErrors('branch', ...body)).toEqual([message]);
   });
 });
 

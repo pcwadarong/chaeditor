@@ -2,6 +2,7 @@
 
 import React from 'react';
 
+import { type DataBlockLanguage, getDataBlockExample } from '@/entities/data-block';
 import { createMarkdownLinkByMode } from '@/entities/editor-core';
 import {
   createAlignBlockMarkdown,
@@ -160,6 +161,22 @@ export const useAlignHandler = ({
     [applyAlign],
   );
 };
+
+/**
+ * Inserts an example data block and puts the cursor on its first line.
+ */
+export const useDataBlockHandler = ({
+  applyBlockTemplate,
+}: Pick<ToolbarEditingHelpers, 'applyBlockTemplate'>) =>
+  React.useCallback(
+    (language: DataBlockLanguage, closePopover?: ClosePopover) => {
+      const example = getDataBlockExample(language);
+
+      applyBlockTemplate(example, example.indexOf('\n') + 1);
+      closePopover?.({ restoreFocus: false });
+    },
+    [applyBlockTemplate],
+  );
 
 /**
  * Applies link markdown from the toolbar.
