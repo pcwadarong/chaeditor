@@ -28,33 +28,29 @@ export type SvgBlock = DataBlockMeta & {
 };
 
 const SVG_PLACEHOLDER = '<svg>';
-const nameHeaderPattern = /^\s*(?:title|note):/m;
+const nameHeaderPattern = /^\s*(?:title|note):/;
 
 /**
- * Splits the drawing from the headers and replaces it with one line, so the shared reader applies
- * its rules to the headers without reading the drawing as content lines.
+ * Parses the drawing and replaces it with one line, so the shared reader applies its rules to the
+ * headers without reading the drawing as content lines.
  */
 const splitDrawing = (body: string) => {
   const lines = body.split(/\r?\n/);
   const start = lines.findIndex(line => line.trimStart().startsWith('<'));
 
-  if (start === -1) return { drawing: null, headerBody: body };
+  if (start === -1) return { headerLines: lines, svg: null };
 
-  const lastTagLine = lines.reduce(
-    (last, line, index) => (line.trimEnd().endsWith('>') ? index : last),
-    start,
-  );
+  const svg = parseSvg(lines.slice(start).join('\n'), start + 1);
+  const headerLines = lines.map((line, index) => {
+    if (index < start) return line;
+    if (index === start) return SVG_PLACEHOLDER;
+    // A drawing that does not close has no end, so only a header after it can be told apart.
+    const isDrawing = svg.ok ? index < svg.lastLine : !nameHeaderPattern.test(line);
 
-  return {
-    drawing: { line: start + 1, source: lines.slice(start, lastTagLine + 1).join('\n') },
-    headerBody: lines
-      .map((line, index) => {
-        if (index === start) return SVG_PLACEHOLDER;
+    return isDrawing ? '' : line;
+  });
 
-        return index > start && index <= lastTagLine ? '' : line;
-      })
-      .join('\n'),
-  };
+  return { headerLines, svg };
 };
 
 /**
@@ -83,9 +79,9 @@ const readWidth = (viewBox: string | undefined, line: number, errors: DataBlockE
  * Without either, the fence is code, as it was before this block existed.
  */
 const parseSvgBlock = (body: string): ParseResult<SvgBlock> => {
-  const { drawing, headerBody } = splitDrawing(body);
+  const { headerLines, svg } = splitDrawing(body);
 
-  if (!nameHeaderPattern.test(headerBody)) {
+  if (!headerLines.some(line => nameHeaderPattern.test(line))) {
     return {
       errors: [
         {
@@ -100,7 +96,7 @@ const parseSvgBlock = (body: string): ParseResult<SvgBlock> => {
   }
 
   const { describeUnexpectedLine, errors, headers, lines, meta } = readDataBlockSource({
-    body: headerBody,
+    body: headerLines.join('\n'),
     headerKeys: ['note'],
     trailingKeys: ['note'],
   });
@@ -114,8 +110,6 @@ const parseSvgBlock = (body: string): ParseResult<SvgBlock> => {
         message: describeUnexpectedLine(text, 'one <svg> tag and nothing else'),
       });
     });
-
-  const svg = drawing && parseSvg(drawing.source, drawing.line);
 
   if (!svg?.ok) return toFailure(svg ? [...errors, svg.error] : errors);
 
