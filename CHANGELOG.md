@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   transparent again unless the host's CSS happened to fix the order.
 - In the image modal, the selected image has its highlight border, and the
   dropzone highlights all four sides while a file is dragged over it.
+- Disabled buttons, inputs, and textareas are faded and show the `not-allowed`
+  cursor where it applies. The classes were on the elements, but the package CSS
+  did not have their rules.
 
 ## [0.4.0] - 2027-01-02
 

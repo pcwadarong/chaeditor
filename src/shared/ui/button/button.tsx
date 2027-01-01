@@ -10,7 +10,7 @@ import type {
   ButtonVariant,
 } from '@/shared/ui/primitive-registry/markdown-primitive-props';
 import {
-  disabledButtonStyles,
+  disabledButtonStyle,
   focusVisibleRingStyles,
   primaryHoverBackground,
 } from '@/shared/ui/styles/primitive-theme';
@@ -48,10 +48,7 @@ export const buttonRecipe = sva({
       _focusVisible: {
         ...focusVisibleRingStyles,
       },
-      _disabled: disabledButtonStyles,
-      '&[aria-disabled="true"]': {
-        ...disabledButtonStyles,
-      },
+      ...disabledButtonStyle,
     },
     label: {
       display: 'inline-flex',
