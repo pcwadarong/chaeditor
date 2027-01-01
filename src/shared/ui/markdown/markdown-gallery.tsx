@@ -159,10 +159,9 @@ export const MarkdownGallery = ({ galleryId, imageViewerLabels, items }: Markdow
       </h2>
       <div className={galleryViewportClass}>
         <div
-          className={cx(
-            galleryTrackClass,
-            scopedViewerItems.length > 1 && galleryTrackNoScrollbarClass,
-          )}
+          className={
+            scopedViewerItems.length > 1 ? galleryTrackNoScrollbarClass : galleryTrackClass
+          }
           data-markdown-gallery-track="true"
           ref={containerRef}
         >

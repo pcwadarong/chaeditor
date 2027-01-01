@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useCallback, useLayoutEffect, useRef } from 'react';
-import { cva, cx } from 'styled-system/css';
+import { cva } from 'styled-system/css';
 
 import { attachRef } from '@/shared/lib/react/attach-ref';
+import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import type { TextareaProps } from '@/shared/ui/primitive-registry/markdown-primitive-props';
 import { disabledFieldStyles, focusVisibleRingStyles } from '@/shared/ui/styles/primitive-theme';
 
@@ -54,7 +55,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <textarea
         {...props}
-        className={cx(textareaRecipe({ autoResize }), className)}
+        className={overrideClasses(textareaRecipe({ autoResize }), className)}
         onChange={handleChange}
         ref={handleRef}
         rows={rows}

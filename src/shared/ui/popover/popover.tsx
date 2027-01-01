@@ -2,13 +2,14 @@
 
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { css, cx } from 'styled-system/css';
+import { css } from 'styled-system/css';
 
 import {
   resolvePopoverPortalLeft,
   resolvePopoverPortalVertical,
 } from '@/shared/lib/overlay/overlay-position';
 import { useDialogFocusManagement } from '@/shared/lib/react/use-dialog-focus-management';
+import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import { Button } from '@/shared/ui/button/button';
 import type {
   ClosePopover,
@@ -172,7 +173,7 @@ export const Popover = ({
       aria-expanded={isOpen}
       aria-haspopup="dialog"
       aria-labelledby={usesSharedLabel ? panelLabelId : triggerLabelId}
-      className={cx(triggerButtonClass, triggerClassName)}
+      className={overrideClasses(triggerButtonClass, triggerClassName)}
       onClick={() => setOpen(!isOpen)}
       onMouseDown={onTriggerMouseDown}
       ref={triggerRef}
@@ -185,8 +186,8 @@ export const Popover = ({
         triggerContent
       ) : (
         <>
-          <span className={cx(triggerLabelClass, triggerLabelClassName)}>{label}</span>
-          <span className={cx(triggerValueClass, triggerValueClassName)} id={valueId}>
+          <span className={overrideClasses(triggerLabelClass, triggerLabelClassName)}>{label}</span>
+          <span className={overrideClasses(triggerValueClass, triggerValueClassName)} id={valueId}>
             {value}
           </span>
         </>
@@ -197,7 +198,7 @@ export const Popover = ({
   const panel = isOpen ? (
     <div
       aria-labelledby={panelLabelId}
-      className={cx(panelClass, renderInPortal ? portaledPanelClass : undefined, panelClassName)}
+      className={overrideClasses(renderInPortal ? portaledPanelClass : panelClass, panelClassName)}
       id={panelId}
       ref={panelRef}
       role="dialog"
@@ -209,7 +210,7 @@ export const Popover = ({
   ) : null;
 
   return (
-    <div className={cx(rootClass, rootClassName)} ref={rootRef}>
+    <div className={overrideClasses(rootClass, rootClassName)} ref={rootRef}>
       <span className={srOnlyClass} id={panelLabelId}>
         {panelLabel}
       </span>
@@ -251,7 +252,7 @@ const triggerValueClass = css({
   color: 'text',
 });
 
-const panelClass = css({
+const panelStyle = css.raw({
   position: 'absolute',
   top: '[calc(100% + 0.55rem)]',
   right: '0',
@@ -269,7 +270,9 @@ const panelClass = css({
   zIndex: '30',
 });
 
-const portaledPanelClass = css({
+const panelClass = css(panelStyle);
+
+const portaledPanelClass = css(panelStyle, {
   top: '[auto]',
   right: '[auto]',
 });

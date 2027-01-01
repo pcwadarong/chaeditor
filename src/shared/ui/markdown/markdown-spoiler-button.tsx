@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { css, cx } from 'styled-system/css';
+import { css } from 'styled-system/css';
+
+import { overrideClasses } from '@/shared/lib/styles/override-classes';
 
 export type MarkdownSpoilerButtonProps = {
   children: React.ReactNode;
@@ -20,7 +22,7 @@ export const MarkdownSpoilerButton = ({ children, className }: MarkdownSpoilerBu
       <button
         aria-describedby={statusId}
         aria-expanded={isOpen}
-        className={cx(spoilerButtonClass, isOpen ? spoilerButtonOpenClass : undefined, className)}
+        className={overrideClasses(isOpen ? spoilerButtonOpenClass : spoilerButtonClass, className)}
         onClick={() => setIsOpen(open => !open)}
         type="button"
       >
@@ -33,7 +35,7 @@ export const MarkdownSpoilerButton = ({ children, className }: MarkdownSpoilerBu
   );
 };
 
-const spoilerButtonClass = css({
+const spoilerButtonStyle = css.raw({
   display: 'inline',
   px: '[0.25rem]',
   py: '[0.08rem]',
@@ -54,9 +56,9 @@ const spoilerButtonClass = css({
   },
 });
 
-const spoilerButtonOpenClass = css({
-  color: 'text',
-});
+const spoilerButtonClass = css(spoilerButtonStyle);
+
+const spoilerButtonOpenClass = css(spoilerButtonStyle, { color: 'text' });
 
 const srOnlyClass = css({
   position: 'absolute',

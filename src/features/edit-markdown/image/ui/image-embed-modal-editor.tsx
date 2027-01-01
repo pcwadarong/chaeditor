@@ -82,10 +82,7 @@ export const ImageEmbedModalEditor = ({
             </Button>
           </div>
           <div
-            className={cx(
-              rowListClass,
-              isMobileListCollapsed ? mobileRowListCollapsedClass : undefined,
-            )}
+            className={css(rowListStyle, isMobileListCollapsed && mobileRowListCollapsedStyle)}
             data-image-list
             data-scrollable="true"
           >
@@ -95,10 +92,10 @@ export const ImageEmbedModalEditor = ({
 
               return (
                 <div
-                  className={cx(
-                    rowListItemClass,
-                    isSelected ? rowListItemSelectedClass : undefined,
-                    hasDuplicateUrl ? rowListItemErrorClass : undefined,
+                  className={css(
+                    rowListItemStyle,
+                    isSelected && rowListItemSelectedStyle,
+                    hasDuplicateUrl && rowListItemErrorStyle,
                   )}
                   key={row.id}
                 >
@@ -292,7 +289,7 @@ const sidebarClass = css({
   overflow: 'hidden',
 });
 
-const mobileRowListCollapsedClass = css({
+const mobileRowListCollapsedStyle = css.raw({
   display: {
     base: 'none',
     md: 'flex',
@@ -322,7 +319,7 @@ const metaTextClass = css({
   color: 'muted',
 });
 
-const rowListClass = css({
+const rowListStyle = css.raw({
   display: 'flex',
   flexDirection: 'column',
   alignContent: 'start',
@@ -335,7 +332,7 @@ const rowListClass = css({
   pr: '1',
 });
 
-const rowListItemClass = css({
+const rowListItemStyle = css.raw({
   position: 'relative',
   width: 'full',
   borderRadius: 'lg',
@@ -352,19 +349,20 @@ const rowListSelectButtonClass = css({
   gap: '2',
   alignItems: 'center',
   minWidth: '0',
-  padding: '3',
+  paddingY: '3',
+  paddingLeft: '3',
   paddingRight: '24',
   width: 'full',
   height: 'full',
   textAlign: 'left',
 });
 
-const rowListItemSelectedClass = css({
+const rowListItemSelectedStyle = css.raw({
   borderColor: 'primary',
   backgroundColor: 'surfaceMuted',
 });
 
-const rowListItemErrorClass = css({
+const rowListItemErrorStyle = css.raw({
   borderColor: 'error',
 });
 

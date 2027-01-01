@@ -72,7 +72,6 @@ export const triggerButtonClass = css({
   height: '9',
   px: '0',
   borderRadius: 'lg',
-  borderColor: 'border',
 });
 
 export const uploadButtonWrapClass = css({

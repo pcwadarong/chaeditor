@@ -107,6 +107,5 @@ const tokenClass = css({
 });
 
 const popoverTriggerResetClass = css({
-  border: '[0]',
-  p: '0',
+  py: '0',
 });

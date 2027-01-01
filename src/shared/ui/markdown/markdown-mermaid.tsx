@@ -272,8 +272,9 @@ const mermaidErrorClass = css({
 });
 
 const mermaidFallbackClass = css({
-  m: '0',
+  mx: '0',
   mt: '3',
+  mb: '0',
   p: '4',
   borderRadius: 'lg',
   bg: 'surfaceMuted',

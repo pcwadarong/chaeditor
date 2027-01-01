@@ -4,6 +4,7 @@ import { cx } from 'styled-system/css';
 
 import { validateDataBlocks } from '@/entities/data-block';
 import { MarkdownToolbar } from '@/features/edit-markdown/toolbar';
+import { findOverlappingClasses } from '@/shared/lib/test/find-overlapping-classes';
 import { Button } from '@/shared/ui/button';
 import { Popover } from '@/shared/ui/popover';
 import { Textarea } from '@/shared/ui/textarea/textarea';
@@ -85,6 +86,15 @@ const ToolbarWithCustomUiRegistryHarness = () => {
     </>
   );
 };
+
+/**
+ * Lists every rendered element, portals included, that has two classes for one CSS property.
+ */
+const findElementsWithOverlappingClasses = () =>
+  Array.from(document.body.querySelectorAll('[class]')).flatMap(element => {
+    const overlaps = findOverlappingClasses(element.getAttribute('class') ?? '');
+    return overlaps.length > 0 ? [{ name: element.textContent, overlaps }] : [];
+  });
 
 describe('MarkdownToolbar', () => {
   it('Under a valid link URL, MarkdownToolbar must insert Title Link syntax', async () => {
@@ -445,5 +455,32 @@ describe('MarkdownToolbar', () => {
 
     expect(screen.getByRole('button', { name: 'Heading' })).toHaveClass('custom-popover-trigger');
     expect(screen.getByRole('button', { name: 'Toggle' })).toHaveClass('custom-popover-trigger');
+  });
+
+  it('Under the default primitives, MarkdownToolbar icon buttons must have no inline padding', () => {
+    render(<ToolbarHarness />);
+
+    for (const name of ['Bold', 'Quote', 'Image']) {
+      const classNames = screen.getByRole('button', { name }).className.split(' ');
+      expect(classNames.filter(className => /^px?_/.test(className))).toEqual(['px_0']);
+    }
+  });
+
+  it('Under every open popover and modal, MarkdownToolbar must set each CSS property with one class', () => {
+    render(<ToolbarHarness />);
+    expect(findElementsWithOverlappingClasses()).toEqual([]);
+
+    const popoverTriggers = screen
+      .getAllByRole('button')
+      .filter(button => button.getAttribute('aria-haspopup') === 'dialog');
+    const modalTriggers = ['Video', 'Embed'].map(name => screen.getByRole('button', { name }));
+    expect(popoverTriggers.length).toBeGreaterThan(5);
+
+    for (const trigger of [...popoverTriggers, ...modalTriggers]) {
+      fireEvent.click(trigger);
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(findElementsWithOverlappingClasses()).toEqual([]);
+      fireEvent.keyDown(document, { key: 'Escape' });
+    }
   });
 });

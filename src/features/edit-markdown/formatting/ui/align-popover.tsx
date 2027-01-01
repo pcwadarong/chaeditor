@@ -88,5 +88,4 @@ const alignButtonClass = css({
   minHeight: '9',
   px: '0',
   borderRadius: 'lg',
-  borderColor: 'border',
 });

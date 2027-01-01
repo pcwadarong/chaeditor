@@ -83,7 +83,6 @@ const listClass = css({
 
 const optionClass = css({
   justifyContent: 'flex-start',
-  width: 'full',
   height: 'auto',
   px: '3',
   py: '2',

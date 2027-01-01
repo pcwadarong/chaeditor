@@ -91,7 +91,6 @@ const optionButtonClass = css({
   minHeight: '9',
   px: '0',
   borderRadius: 'lg',
-  borderColor: 'border',
 });
 
 const triggerTokenClass = css({

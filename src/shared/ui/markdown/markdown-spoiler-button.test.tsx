@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
+import { findOverlappingClasses } from '@/shared/lib/test/find-overlapping-classes';
 import { MarkdownSpoilerButton } from '@/shared/ui/markdown/markdown-spoiler-button';
 
 describe('MarkdownSpoilerButton', () => {
@@ -18,5 +19,17 @@ describe('MarkdownSpoilerButton', () => {
     expect(screen.getByRole('button', { name: /Spoiler/ })).toBeTruthy();
     expect(spoilerButton.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByRole('status').textContent).toContain('Spoiler is open.');
+  });
+
+  it('Under an open spoiler, MarkdownSpoilerButton must replace the transparent text color', () => {
+    render(<MarkdownSpoilerButton>Spoiler</MarkdownSpoilerButton>);
+
+    const spoilerButton = screen.getByRole('button', { name: /Spoiler/ });
+    expect(spoilerButton.className.split(' ')).toContain('c_transparent');
+
+    fireEvent.click(spoilerButton);
+
+    expect(spoilerButton.className.split(' ')).toContain('c_text');
+    expect(findOverlappingClasses(spoilerButton.className)).toEqual([]);
   });
 });

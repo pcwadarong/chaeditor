@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
-import { css, cx } from 'styled-system/css';
+import { css } from 'styled-system/css';
 
+import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import { useMarkdownPrimitives } from '@/shared/ui/primitive-registry/markdown-primitive-registry';
 
 type ToolbarActionButtonProps = {
@@ -27,7 +28,7 @@ export const ToolbarActionButton = ({
     <Tooltip content={ariaLabel}>
       <Button
         aria-label={ariaLabel}
-        className={cx(actionButtonClass, className)}
+        className={overrideClasses(actionButtonClass, className)}
         onClick={onClick}
         onMouseDown={event => event.preventDefault()}
         size="sm"
@@ -48,5 +49,4 @@ const actionButtonClass = css({
   height: '9',
   px: '0',
   borderRadius: 'lg',
-  borderColor: 'border',
 });

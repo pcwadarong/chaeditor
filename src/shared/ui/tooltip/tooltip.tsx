@@ -9,9 +9,10 @@ import React, {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { css, cx } from 'styled-system/css';
+import { css } from 'styled-system/css';
 
 import { resolveTooltipViewportPosition } from '@/shared/lib/overlay/overlay-position';
+import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import type {
   TooltipProps,
   TooltipTriggerProps,
@@ -96,7 +97,7 @@ export const Tooltip = ({
 
   return (
     <span
-      className={cx(rootClass, className)}
+      className={overrideClasses(rootClass, className)}
       ref={rootRef}
       onBlurCapture={() => {
         if (!openOnFocus) return;
@@ -115,7 +116,7 @@ export const Tooltip = ({
       {isOpen
         ? createPortal(
             <span
-              className={cx(tooltipPortalClass, portalClassName)}
+              className={overrideClasses(tooltipPortalClass, portalClassName)}
               id={tooltipId}
               ref={tooltipRef}
               role="tooltip"
@@ -124,7 +125,7 @@ export const Tooltip = ({
                 visibility: tooltipStyle ? 'visible' : 'hidden',
               }}
             >
-              <span className={cx(tooltipClass, contentClassName)}>{content}</span>
+              <span className={overrideClasses(tooltipClass, contentClassName)}>{content}</span>
             </span>,
             document.body,
           )

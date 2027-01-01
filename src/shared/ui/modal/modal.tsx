@@ -2,9 +2,10 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { css, cx } from 'styled-system/css';
+import { css } from 'styled-system/css';
 
 import { useDialogFocusManagement } from '@/shared/lib/react/use-dialog-focus-management';
+import { overrideClasses } from '@/shared/lib/styles/override-classes';
 import type { ModalProps } from '@/shared/ui/primitive-registry/markdown-primitive-props';
 import {
   overlayBackdropColor,
@@ -62,7 +63,7 @@ export const Modal = ({
       onClick={event => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className={cx(backdropClass, backdropClassName)}
+      className={overrideClasses(backdropClass, backdropClassName)}
       style={{ background: overlayBackdropStyleValue }}
     >
       <div
@@ -73,11 +74,11 @@ export const Modal = ({
         ref={frameRef}
         role="dialog"
         tabIndex={-1}
-        className={cx(frameBaseClass, frameClassName)}
+        className={overrideClasses(frameBaseClass, frameClassName)}
       >
         <XButton
           ariaLabel={closeAriaLabel}
-          className={cx(closeButtonClass, closeButtonClassName)}
+          className={overrideClasses(closeButtonClass, closeButtonClassName)}
           onClick={onClose}
         />
         {children}

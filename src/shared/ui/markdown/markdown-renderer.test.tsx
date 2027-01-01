@@ -3,6 +3,7 @@ import React from 'react';
 import { renderToReadableStream } from 'react-dom/server';
 
 import { collectMarkdownImages } from '@/entities/editor-core/model/collect-markdown-images';
+import { findOverlappingClasses } from '@/shared/lib/test/find-overlapping-classes';
 import { MarkdownRenderer } from '@/shared/ui/markdown/markdown-renderer';
 
 vi.mock('@/shared/lib/storage/attachment-download-path', () => ({
@@ -590,6 +591,19 @@ describe('MarkdownRenderer', () => {
     expect(toggleListDetails?.textContent).toContain('List Content');
     expect(toggleChevron).toBeTruthy();
   });
+
+  it.each(['# ', '## ', '### ', '#### ', ''])(
+    'Under a toggle titled with "%s", the summary must set each CSS property with one class',
+    async marker => {
+      const document = await renderServerDocument(
+        [`:::toggle ${marker}Title`, 'Content', ':::'].join('\n'),
+      );
+      const className = document.querySelector('summary')?.className ?? '';
+
+      expect(findOverlappingClasses(className)).toEqual([]);
+      expect(className.split(' ')).toEqual(expect.arrayContaining(['fw_bold', 'lh_snug']));
+    },
+  );
 
   it('Under legacy YouTube custom syntax, MarkdownRenderer must preserve video iframe rendering', async () => {
     const markdown = '<YouTube id="dQw4w9WgXcQ" />';
